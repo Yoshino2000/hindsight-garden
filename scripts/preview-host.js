@@ -23,7 +23,68 @@ function renderNotifications() {
   );
 }
 
+// Not Hindsight's island: a plain readout of what the plugin sent, with its buttons.
+function islandText(component) {
+  if (!component) return "";
+  if (component.type === "text") {
+    const runs = typeof component.text === "string" ? [component.text]
+      : component.text.map((run) => typeof run === "string" ? run : run.text);
+    return runs.join("") + (component.sub ? ` ${component.sub}` : "");
+  }
+  if (component.type === "timer") {
+    const end = Date.parse(component.end);
+    const from = component.pausedAt ? Date.parse(component.pausedAt) : Date.now();
+    const left = Math.max(0, Math.round((end - from) / 1000));
+    return `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}${component.pausedAt ? "（停）" : ""}`;
+  }
+  if (component.type === "cells")
+    return component.colors.map((color, index) => index === component.current ? "◎" : color ? "●" : "○").join("");
+  if (component.type === "button") return `[${component.icon}]`;
+  return component.type;
+}
+let islandContent = null;
+function renderIsland() {
+  const box = document.getElementById("island-preview");
+  if (!islandContent) {
+    box.textContent = "（岛上没有内容）";
+    return;
+  }
+  const { closed, open = {} } = islandContent;
+  const line = (label, parts) => {
+    const row = document.createElement("div");
+    row.textContent = `${label}：${parts.map(islandText).filter(Boolean).join(" ｜ ")}`;
+    return row;
+  };
+  const buttons = [...(open.left || []), ...(open.right || [])].filter((item) => item.type === "button");
+  const actions = document.createElement("div");
+  for (const item of buttons) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.islandButton = item.id;
+    button.textContent = `点岛上的 ${item.icon}（${item.id}）`;
+    button.addEventListener("click", () => worker?.postMessage({ eventName: "island.clicked", data: { button: item.id } }));
+    actions.append(button);
+  }
+  box.replaceChildren(
+    line("收起", [closed.left, closed.right]),
+    line("展开上方", [open.topRight]),
+    line("展开左列", open.left || []),
+    line("展开右列", open.right || []),
+    line("展开下方", [open.bottomRight]),
+    actions,
+  );
+}
+setInterval(() => islandContent && renderIsland(), 1000);
+
 async function callHost(request, reply, isCurrent = () => true) {
+  if (request.method === "island.show" || request.method === "island.hide") {
+    if (!isCurrent()) return;
+    islandContent = request.method === "island.show" ? request.params : null;
+    window.preview.island = islandContent;
+    renderIsland();
+    reply({ id: request.id, result: null });
+    return;
+  }
   try {
     const response = await fetch("/api/call", {
       method: "POST",

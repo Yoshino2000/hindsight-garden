@@ -1,7 +1,7 @@
 {
   "id": "hindsight-garden",
   "name": "时光花园",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "permissions": [
     "focus.changed",
     "focus.app",
@@ -9,7 +9,8 @@
     "focus.category",
     "categories.read",
     "super_categories.read",
-    "notifications"
+    "notifications",
+    "island"
   ],
   "storage_mb": 64,
   "opens_in": "window",

@@ -8,6 +8,7 @@
   const FOCUS_CATEGORY_LIMIT = 24;
   const CATEGORY_GOAL_MS = 10 * 60000;
   const LANGUAGES = ["zh-CN", "en", "ja"];
+  const SCHEMES = ["light", "dark"];
   const SPECIES = [
     {
       id: "sunflower",
@@ -694,6 +695,8 @@
     state.paused = value.paused === true;
     state.notify = value.notify !== false;
     if (LANGUAGES.includes(value.language)) state.language = value.language;
+    if (SCHEMES.includes(value.scheme)) state.scheme = value.scheme;
+    if (value.island === false) state.island = false;
     state.active =
       value.active == null ? null : savedPlant(value.active, false);
     state.garden = value.garden.map((plant) => savedPlant(plant, true));
@@ -998,6 +1001,19 @@
         else if (LANGUAGES.includes(input.language)) state.language = input.language;
         else throw new Error("界面语言设置不正确。");
         break;
+      case "scheme":
+        // Like the language, absent means "follow the system".
+        if (input.scheme === "auto") delete state.scheme;
+        else if (SCHEMES.includes(input.scheme)) state.scheme = input.scheme;
+        else throw new Error("配色设置不正确。");
+        break;
+      case "island":
+        // Only "off" is saved, so older saves keep showing the pot on the island.
+        if (typeof input.enabled !== "boolean")
+          throw new Error("岛显示设置不正确。");
+        if (input.enabled) delete state.island;
+        else state.island = false;
+        break;
       case "rules":
         if (!state.active || state.active.id !== input.id)
           throw new Error("这株植物已不在生长，请刷新后重试。");
@@ -1071,6 +1087,7 @@
   const api = {
     SPECIES,
     LANGUAGES,
+    SCHEMES,
     ACHIEVEMENTS,
     ACHIEVEMENT_REVISION,
     HIDDEN_CHANCE,

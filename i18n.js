@@ -2593,6 +2593,46 @@
   "{0} 个分类 · {1} 个大类": [
     "{0} categories · {1} groups",
     "分類 {0} 件 · 大分類 {1} 件"
+  ],
+  "暂未生长": [
+    "Not growing",
+    "成長待ち"
+  ],
+  "目标 {0}": [
+    "Goal {0}",
+    "目標 {0}"
+  ],
+  "配色设置不正确。": [
+    "The colour scheme setting is invalid.",
+    "配色の設定が正しくありません。"
+  ],
+  "岛显示设置不正确。": [
+    "The island setting is invalid.",
+    "アイランド表示の設定が正しくありません。"
+  ],
+  "在岛上显示": [
+    "Show on the island",
+    "アイランドに表示"
+  ],
+  "在屏幕顶部的岛上显示阶段和开花倒计时，可直接暂停或继续。需要 Hindsight 0.11.1 及以上，最后显示的插件占用岛。": [
+    "Show the stage and a bloom countdown on the island at the top of the screen, with a pause button. Needs Hindsight 0.11.1 or later; the plugin that shows last holds the island.",
+    "画面上部のアイランドに段階と開花までのカウントダウンを表示し、そのまま一時停止や再開ができます。Hindsight 0.11.1 以降が必要で、最後に表示したプラグインがアイランドを使います。"
+  ],
+  "配色": [
+    "Colour scheme",
+    "配色"
+  ],
+  "配色：{0}": [
+    "Colour scheme: {0}",
+    "配色：{0}"
+  ],
+  "浅色": [
+    "Light",
+    "ライト"
+  ],
+  "深色": [
+    "Dark",
+    "ダーク"
   ]
 };
   function resolveLanguage(value) {

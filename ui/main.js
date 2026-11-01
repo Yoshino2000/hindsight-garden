@@ -10,6 +10,8 @@
   const STAGES = [t("种子"), t("发芽"), t("长叶"), t("花苞"), t("开花")];
   // Interface languages, each named in its own language. "auto" follows the system.
   const LANGUAGE_NAMES = { "zh-CN": "中文", en: "English", ja: "日本語" };
+  const SCHEME_NAMES = { auto: "跟随系统", light: "浅色", dark: "深色" };
+  let pendingScheme = false;
   // The original generated strips have uneven spacing. Frame bounds keep each plant intact
   // without changing the artwork or showing a neighbour at the edge of a frame.
   const FRAMES = {
@@ -824,6 +826,7 @@
     $("start-plant").hidden = true;
     $("pause").hidden = !plant;
     $("notify").checked = state.notify;
+    $("island").checked = state.island !== false;
     if (plant) $("auto-replant").checked = plant.autoReplant === true;
     const notificationSlot = $(plant ? "active-notification-slot" : "plant-notification-slot");
     if ($("notification-settings").parentElement !== notificationSlot)
@@ -1271,6 +1274,16 @@
     if (saved) $(state.active?.id === id ? "note-active" : "flower-note")?.focus({ preventScroll: true });
   }
 
+  // The scheme needs no reload: scheme.js swaps the data-scheme attribute that dark.css keys on.
+  function syncScheme() {
+    if (!pendingScheme) GardenScheme.set(state.scheme || "auto");
+    const choice = GardenScheme.choice;
+    $("scheme-toggle").dataset.choice = choice;
+    const label = t("配色：{0}", t(SCHEME_NAMES[choice]));
+    $("scheme-toggle").title = label;
+    $("scheme-toggle").setAttribute("aria-label", label);
+  }
+
   function syncLanguage() {
     const saved = state.language || "";
     if (document.activeElement !== $("language")) $("language").value = state.language || "auto";
@@ -1289,6 +1302,7 @@
   function render() {
     $("loading").hidden = true;
     syncLanguage();
+    syncScheme();
     const exists = (id) => state.active?.id === id || state.garden.some((plant) => plant.id === id);
     if ((renameId && !exists(renameId)) || (deleteId && !exists(deleteId)) || (noteId && !exists(noteId)))
       closeFlowerActions();
@@ -1937,6 +1951,21 @@
   $("language").addEventListener("change", async () => {
     if (!(await command({ type: "language", language: $("language").value })) && state)
       $("language").value = state.language || "auto";
+  });
+  $("scheme-toggle").addEventListener("click", async () => {
+    const order = ["auto", "light", "dark"];
+    const next = order[(order.indexOf(GardenScheme.choice) + 1) % order.length];
+    // Switch at once; a failed save puts the saved choice back.
+    pendingScheme = true;
+    GardenScheme.set(next);
+    if (state) syncScheme();
+    const saved = await command({ type: "scheme", scheme: next });
+    pendingScheme = false;
+    if (!saved && state) syncScheme();
+  });
+  $("island").addEventListener("change", async () => {
+    if (!(await command({ type: "island", enabled: $("island").checked })) && state)
+      $("island").checked = state.island !== false;
   });
   $("notify").addEventListener("change", async () => {
     if (

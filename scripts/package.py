@@ -4,6 +4,8 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import sys
+import subprocess
 import struct
 import zipfile
 
@@ -12,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SPECIES = ("sunflower", "hydrangea", "tulip", "daisy", "rose", "lavender", "cosmos", "lily")
 AMBIENCE = ("swing", "butterfly", "bird-blue", "bird-robin", "bird-finch", "butterfly-amber", "butterfly-blue")
 FILES = [
-    "manifest.json", "icon.png", "background.js", "core.js", "store.js", "garden-layout.js", "i18n.js",
+    "manifest.json", "icon.png", "background.js", "core.js", "store.js", "garden-layout.js", "i18n.js", "island.js",
     "ui/index.html", "ui/style.css", "ui/album.css", "ui/drawer.css", "ui/main.js", "ui/ambience.js", "ui/plant-guide.js", "ui/collection.js", "ui/features.css",
     "assets/collection/milestones.png", "assets/collection/themes.png",
-    "ui/compact.css", "ui/achievements.css", "ui/themes.css", "ui/theme-effects.css", "ui/pond.css", "ui/focus.css", "ui/focus-status.js", "ui/variants.js", "ui/variants.css", "ui/breeze.js", "ui/breeze.css", "ui/bloom.css", "ui/glance.css",
+    "ui/compact.css", "ui/achievements.css", "ui/themes.css", "ui/theme-effects.css", "ui/pond.css", "ui/focus.css", "ui/focus-status.js", "ui/variants.js", "ui/variants.css", "ui/breeze.js", "ui/breeze.css", "ui/bloom.css", "ui/glance.css", "ui/dark.css", "ui/scheme.js",
     *(f"assets/collection/props-{theme}.png" for theme in ("rain", "dusk", "blossom")),
     *(f"assets/{name}.png" for name in SPECIES),
     *(f"assets/garden/{name}.png" for name in SPECIES),
@@ -23,7 +25,7 @@ FILES = [
     "README.md", "README.en.md", "intro/zh/README.md", "docs/usage.zh-CN.md", "docs/usage.en.md", "docs/development.md",
     "docs/verification.md", "docs/releasing.md", "docs/artwork.md", "docs/artwork-ambience.md", "docs/artwork-ambience-070.md", "docs/plant-guide-sources.md", "docs/design-notes-forest.md", "docs/features-0110.md", "docs/artwork-collection-0110.md", "docs/features-0120.md", "docs/artwork-themes-0120.md",
     "docs/features-0130.md", "docs/features-0140.md", "docs/features-0150.md", "docs/screenshots/why-growth.jpg", "docs/screenshots/empty-garden.jpg", "docs/screenshots/meadow.jpg",
-    "docs/features-0160.md", "docs/features-0170.md", "docs/features-0180.md", "docs/features-0200.md", "docs/features-0210.md", "docs/features-0220.md", "docs/audit-0170.md", "docs/screenshots/breeze.jpg", "docs/screenshots/hidden-colors.jpg", "docs/screenshots/hidden-detail.jpg", "docs/screenshots/interface-en.jpg", "docs/screenshots/interface-ja.jpg",
+    "docs/features-0160.md", "docs/features-0170.md", "docs/features-0180.md", "docs/features-0200.md", "docs/features-0210.md", "docs/features-0220.md", "docs/features-0230.md", "docs/audit-0170.md", "docs/screenshots/breeze.jpg", "docs/screenshots/hidden-colors.jpg", "docs/screenshots/hidden-detail.jpg", "docs/screenshots/interface-en.jpg", "docs/screenshots/interface-ja.jpg",
     "docs/screenshots/garden.jpg", "docs/screenshots/album.jpg", "docs/screenshots/drawer.png", "docs/screenshots/current.png", "docs/screenshots/guide.png", "docs/screenshots/collection.jpg", "docs/screenshots/growing.png", "docs/screenshots/achievement.jpg", "docs/screenshots/rain.jpg", "docs/screenshots/dusk.jpg", "LICENSE",
 ]
 
@@ -43,11 +45,13 @@ def main():
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert metadata["version"] == manifest["version"], "Version mismatch"
     assert manifest["permissions"] == ["focus.changed", "focus.app", "focus.title", "focus.category",
-                                       "categories.read", "super_categories.read", "notifications"]
+                                       "categories.read", "super_categories.read", "notifications", "island"]
     assert manifest["storage_mb"] == 64 and manifest["runs_in_background"] is True
     assert manifest["opens_in"] == "window"
     for name in FILES:
         assert (ROOT / name).is_file(), f"Missing package file: {name}"
+    # ui/dark.css is generated from the light stylesheets; a stale copy would ship old colours.
+    subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "dark-theme.py"), "--check"], check=True)
     icon = (ROOT / "icon.png").read_bytes()
     png_size(icon)
     assert len(icon) <= 256 * 1024, "Icon exceeds Hindsight's 256 KB limit"

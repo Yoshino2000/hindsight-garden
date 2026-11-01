@@ -4,7 +4,11 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .count-pill { display: inline-block; border-radius: 999px; background: #eef2e4; color: #4f6247; padding: 1px 8px; font-size: 11px; font-weight: 600; line-height: 1.7; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 
-.header-controls { display: flex; align-items: center; gap: 8px; }
+.header-controls { flex: none; display: flex; align-items: center; gap: 8px; }
+.header-controls #compact-toggle { white-space: nowrap; }
+/* The title never breaks; when the controls do not fit beside it they move to their own row. */
+.app-header { flex-wrap: wrap; row-gap: 10px; }
+.app-header h1 { white-space: nowrap; }
 .language-control { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #dfe5d6; border-radius: 10px; background: #fffef8; padding: 0 2px 0 8px; color: #4f6247; cursor: pointer; }
 .language-control:focus-within { outline: 2px solid #75975d; outline-offset: 2px; }
 .language-icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; }
@@ -73,3 +77,13 @@ body.compact .language-control { display: none; }
 #connection { display: inline-flex; align-items: center; gap: 6px; }
 #connection::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c6c9bd; }
 #connection[data-fresh="true"]::before { background: #6d9b61; box-shadow: 0 0 0 3px #6d9b6126; }
+
+/* Colour scheme: one button cycles System → Light → Dark, its icon showing the current choice. */
+.scheme-toggle { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid #dfe5d6; border-radius: 10px; background: #fffef8; color: #4f6247; padding: 0; cursor: pointer; }
+.scheme-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.scheme-icon .scheme-fill { fill: currentColor; stroke: none; }
+.scheme-icon g { display: none; }
+.scheme-toggle[data-choice="auto"] g[data-icon="auto"],
+.scheme-toggle[data-choice="light"] g[data-icon="light"],
+.scheme-toggle[data-choice="dark"] g[data-icon="dark"] { display: inline; }
+body.compact .scheme-toggle { display: none; }

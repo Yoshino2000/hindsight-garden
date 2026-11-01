@@ -429,6 +429,26 @@ test("the interface language is saved only when chosen and old values are droppe
   assert.equal(Object.hasOwn(core.normalizeState({ ...state, language: "fr" }), "language"), false);
 });
 
+test("the colour scheme and island switch are saved only when changed from the default", () => {
+  let state = boot();
+  assert.equal(Object.hasOwn(state, "scheme"), false);
+  assert.equal(Object.hasOwn(state, "island"), false);
+  state = change(state, { type: "scheme", scheme: "dark" }, 0);
+  state = change(state, { type: "island", enabled: false }, 0);
+  const saved = core.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(saved.scheme, "dark");
+  assert.equal(saved.island, false);
+  state = change(state, { type: "scheme", scheme: "auto" }, 0);
+  state = change(state, { type: "island", enabled: true }, 0);
+  assert.equal(Object.hasOwn(state, "scheme"), false);
+  assert.equal(Object.hasOwn(state, "island"), false);
+  assert.throws(() => core.reduce(state, { type: "scheme", scheme: "sepia" }, 0), /配色/);
+  assert.throws(() => core.reduce(state, { type: "island", enabled: "no" }, 0), /岛/);
+  const odd = core.normalizeState({ ...state, scheme: "sepia", island: "off" });
+  assert.equal(Object.hasOwn(odd, "scheme"), false);
+  assert.equal(Object.hasOwn(odd, "island"), false);
+});
+
 test("page actions cannot create elapsed time or mutate their input state", () => {
   const previous = focus(planted(), "reader", 0);
   const frozen = JSON.stringify(previous);

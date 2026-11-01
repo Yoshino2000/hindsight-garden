@@ -15,6 +15,7 @@ function hostFor(t) {
   const host = {
     db,
     notifications: [],
+    island: [],
     failStorage: false,
     failNotifications: false,
     beforeCall: null,
@@ -24,6 +25,10 @@ function hostFor(t) {
     if (method === "notifications.send") {
       if (host.failNotifications) throw new Error("Notifications denied");
       host.notifications.push(structuredClone(params));
+      return null;
+    }
+    if (method === "island.show" || method === "island.hide") {
+      host.island.push([method, structuredClone(params)]);
       return null;
     }
     if (host.failStorage) throw new Error("Storage temporarily unavailable");
@@ -117,6 +122,7 @@ function worker(host, initialNow = 0, random = 0.5, language = "zh-CN") {
   async function flush() {
     await nextTurn();
     await vm.runInContext("queue", context);
+    await vm.runInContext("island.idle()", context);
     await nextTurn();
   }
   return {
@@ -541,6 +547,54 @@ test("a chosen interface language overrides the system language for bloom notifi
   await live.focus({ app: "reader" });
   await live.grow(60000);
   assert.equal(host.notifications[0].body, "「阅读绣球」が咲きました！庭を見に来てください。");
+});
+
+test("the island follows the pot, and its pause button pauses and resumes growth", async (t) => {
+  const host = hostFor(t);
+  await seeded(host);
+  const live = worker(host);
+  t.after(() => live.close());
+  await live.focus({ app: "reader" });
+  await live.grow(20000);
+  const shown = host.island.filter(([method]) => method === "island.show");
+  const growing = shown.at(-1)[1];
+  assert.equal(growing.open.right[1].id, "pause");
+  assert.equal(growing.closed.right.pausedAt, undefined);
+  // Growing keeps the same bloom time, so the ticks after the first growing one send nothing.
+  assert.ok(shown.length <= 3, String(shown.length));
+  live.listeners.get("island.clicked")({ button: "pause" });
+  await live.flush();
+  assert.equal((await live.store.load()).paused, true);
+  const paused = host.island.at(-1)[1];
+  assert.equal(paused.open.right[1].id, "resume");
+  assert.ok(paused.closed.right.pausedAt);
+  // A second click on the stale pause button changes nothing.
+  const before = host.island.length;
+  live.listeners.get("island.clicked")({ button: "pause" });
+  live.listeners.get("island.clicked")({ button: "unknown" });
+  await live.flush();
+  assert.equal((await live.store.load()).paused, true);
+  assert.equal(host.island.length, before);
+  live.listeners.get("island.clicked")({ button: "resume" });
+  await live.flush();
+  assert.equal((await live.store.load()).paused, false);
+  await live.grow(62000);
+  assert.equal((await live.store.load()).garden.length, 1);
+  assert.deepEqual(host.island.at(-1), ["island.hide", {}]);
+});
+
+test("switching the island off in the page takes the pot down on the next tick", async (t) => {
+  const host = hostFor(t);
+  const store = await seeded(host);
+  const live = worker(host);
+  t.after(() => live.close());
+  await live.focus({ app: "reader" });
+  assert.equal(host.island.at(-1)[0], "island.show");
+  await store.apply({ type: "island", enabled: false }, 2000);
+  await live.tick(4000);
+  assert.deepEqual(host.island.at(-1), ["island.hide", {}]);
+  await live.tick(6000);
+  assert.equal(host.island.filter(([method]) => method === "island.hide").length, 1);
 });
 
 test("queued focus changes settle at reception time instead of crediting the previous app during a slow write", async (t) => {

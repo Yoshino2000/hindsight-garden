@@ -1,7 +1,7 @@
 // Only the worker observes focus and advances growth. Page commands and worker writes use the
 // same versioned store, following the small classic-script layout used by Hindsight Focus.
 "use strict";
-importScripts("core.js", "store.js", "i18n.js");
+importScripts("core.js", "store.js", "i18n.js", "island.js");
 
 const store = GardenStore.createStore((method, params) =>
   hindsight.call(method, params),
@@ -18,6 +18,14 @@ let superseded = false;
 let ticking = false;
 let focusSequence = 0;
 let acceptFocusAfter = 0;
+const island = GardenIsland.createSync(
+  (method, params) => hindsight.call(method, params),
+  (error) => console.error("时光花园岛：", error),
+);
+
+function i18nFor(state) {
+  return GardenI18n.create(state.language || navigator.language);
+}
 
 async function notify(body) {
   let timer;
@@ -66,9 +74,11 @@ async function run(input, options) {
   if (!(await boot())) return;
   const result = await store.apply({ ...input, sessionId }, undefined, options);
   if (result.state.sessionId !== sessionId) { superseded = true; return; }
+  // Not awaited: the island sender keeps its own queue.
+  island.sync(result.state, Date.now(), i18nFor(result.state));
   for (const note of result.notes) {
     try {
-      await notify(GardenI18n.create(result.state.language || navigator.language).message(note.body));
+      await notify(i18nFor(result.state).message(note.body));
     } catch (error) {
       // The bloom is already saved. Never resend after a timeout: delivery may have succeeded.
       await store.apply({
@@ -114,6 +124,17 @@ hindsight.on("focus.changed", (event) => {
       return;
     }
     await run({ type: "focus", event, observedAt: receivedAt });
+  });
+});
+// The pause button on the island. Its id says what the user saw, so a stale click cannot undo a
+// change made in the page meanwhile. A tick first still counts the seconds since the last one.
+hindsight.on("island.clicked", (event) => {
+  if (superseded || (event?.button !== "pause" && event?.button !== "resume")) return;
+  later(async () => {
+    await run({ type: "tick" });
+    const state = await store.load();
+    if (!state.active || state.paused === (event.button === "pause")) return;
+    await run({ type: "pause", paused: event.button === "pause" });
   });
 });
 later(boot);

@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="breeze.css" />
     <link rel="stylesheet" href="bloom.css" />
     <link rel="stylesheet" href="glance.css" />
+    <link rel="stylesheet" href="dark.css" />
+    <script src="scheme.js"></script>
   </head>
   <body>
     <main class="app">
@@ -28,6 +30,7 @@
         </div>
         <div class="header-controls">
           <label class="language-control" for="language" title="界面语言"><svg class="language-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-2.4 2.4-2.4 10.1 0 12.5M8 1.75c2.4 2.4 2.4 10.1 0 12.5"/></svg><select id="language" aria-label="界面语言"></select></label>
+          <button id="scheme-toggle" class="scheme-toggle" type="button" title="配色" aria-label="配色"><svg class="scheme-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g data-icon="auto"><circle cx="8" cy="8" r="5.75"/><path d="M8 2.25a5.75 5.75 0 0 1 0 11.5Z" class="scheme-fill"/></g><g data-icon="light"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g><g data-icon="dark"><path d="M12.9 10.1A5.6 5.6 0 0 1 5.9 3.1a5.6 5.6 0 1 0 7 7Z"/></g></svg></button>
           <button
             id="compact-toggle"
             class="button quiet small"
@@ -349,6 +352,10 @@
                 <label class="check-row" for="auto-replant" title="用同样的品种、规则和时长接着种一盆，花名沿用，任务记忆留空。">
                   <input id="auto-replant" type="checkbox" />
                   <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.8 6.4A5 5 0 0 0 3.6 5"/><path d="M3.2 9.6A5 5 0 0 0 12.4 11"/><path d="M3.2 2.6V5.4H6"/><path d="M12.8 13.4V10.6H10"/></svg><span>开花后自动续种</span>
+                </label>
+                <label class="check-row" for="island" title="在屏幕顶部的岛上显示阶段和开花倒计时，可直接暂停或继续。需要 Hindsight 0.11.1 及以上，最后显示的插件占用岛。">
+                  <input id="island" type="checkbox" checked />
+                  <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="5.5" width="12" height="5" rx="2.5"/><circle cx="5.2" cy="8" r="1"/></svg><span>在岛上显示</span>
                 </label>
               </div>
             </div>

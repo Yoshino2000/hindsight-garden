@@ -6,9 +6,9 @@
 
 让一段日常，长成一座花园。为 [Hindsight](https://github.com/Tomotsugu-dev/Hindsight) 制作的第三方插件：选择已有分类，累计前台使用时间，慢慢等花开。
 
-**[下载 0.22.0](https://github.com/Yoshino2000/hindsight-garden/releases/tag/0.22.0)** · [安装与使用](docs/usage.zh-CN.md) · [开发与验证](docs/verification.md)
+**[下载 0.23.0](https://github.com/Yoshino2000/hindsight-garden/releases/tag/0.23.0)** · [安装与使用](docs/usage.zh-CN.md) · [开发与验证](docs/verification.md)
 
-0.22.0：文字对比度更高，更多信息改用刻度、图标和小图表达，右上角可以选择界面语言。[本版说明](docs/features-0220.md)
+0.23.0：当前盆栽可以显示在 Hindsight 的岛上，能直接暂停或继续；新增深色模式。[本版说明](docs/features-0230.md)
 
 ![时光花园：完整花圃、专属装饰、顶部动效开关和紧凑切园导航](docs/screenshots/garden.jpg)
 

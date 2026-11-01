@@ -94,6 +94,10 @@ Publish 0.19.0 as a development prerelease from `main`, attaching the ZIP and it
 
 Publish 0.20.0 as a development prerelease from `main`, attaching the ZIP and its `.sha256`. Link [feature notes](features-0200.md). Describe the 30/60/90/120/180-minute shortcuts and the bloom card (once per bloom, a catch-up reveal on the next visit, a still card with motion off, hidden-palette treatment, **Visit the garden**). `ui/bloom.css` and `docs/features-0200.md` join the allowlist. Data, permissions, quota and artwork are unchanged; the last revealed bloom is a local browser preference only. Native installation remains unverified; market listing updates are a separate step.
 
+## 0.23.0 publication
+
+Publish 0.23.0 as a development prerelease from `main`, attaching the ZIP and its `.sha256`. Link [feature notes](features-0230.md). Describe the pot on Hindsight's island (stage, countdown, pause/resume button; Windows needs Hindsight 0.11.1) with its switch, and the dark mode generated from the light stylesheets. `island.js`, `ui/scheme.js`, `ui/dark.css` and `docs/features-0230.md` join the allowlist. The manifest adds the `island` permission, available since Hindsight 0.10.0, so the market entry lists eight permissions. Schema 2, achievement revision 4 and 64 MB are unchanged; `scheme` and `island` are optional state fields omitted at their defaults. Run `python -X utf8 scripts/dark-theme.py` after any stylesheet change; packaging fails while `ui/dark.css` is stale.
+
 ## 0.22.0 publication
 
 Publish 0.22.0 as a development prerelease from `main`, attaching the ZIP and its `.sha256`. Link [feature notes](features-0220.md). Describe the higher text contrast (4.6:1 against light panels, small text 1 px larger), the graphics that replace explanatory sentences (stage ticks, rule chips, penalty chip and timeline, icons, flower counts, hidden-collection pips, badge legend) and the language picker shared with bloom notifications. `ui/glance.css` and `docs/features-0220.md` join the allowlist. Schema 2, achievement revision 4, permissions and quota are unchanged; `language` is an optional state field omitted for System default.

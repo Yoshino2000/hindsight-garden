@@ -1,10 +1,23 @@
 # Verification
 
-Version: **0.22.0**. Basic functionality is usable; development and iteration continue. This is an experimental personal plugin, not an exhaustive or security-audited release.
+Version: **0.23.0**. Basic functionality is usable; development and iteration continue. This is an experimental personal plugin, not an exhaustive or security-audited release.
 
 Verified across 2026-10-25/26 using Node 24.15.0, Python 3.14.4 and connected desktop Chrome. No native computer-control automation was used.
 
-## Current 0.22.0 results
+## Current 0.23.0 results
+
+Verified on 2026-11-01 using Node 24.15.0, Python 3.14.4 and the simulated host in the Claude desktop browser pane, with synthetic data only. The simulated host shows a plain readout of the island content with its buttons; it is not Hindsight's island.
+
+- **257 automated tests pass, zero skipped.** New cases cover the `scheme` and `island` commands and their normalization; island content for growing, waiting, paused and fresh pots in three languages against Hindsight's width, run and timer limits; a sender that skips unchanged layouts, follows drift beyond 3 s, hides once and retries a failure after 30 s; and a worker whose island pause and resume buttons change the saved state, ignore a stale or unknown button, and take the pot down at bloom or when switched off.
+- In the simulated host, a planted pot appeared on the island with a running countdown; the island's pause button paused growth and the page showed it within one tick, and resume restarted the countdown.
+- A contrast scan in dark mode of every visible text element on the current pot, planting form, rules editor, garden, album, achievements, flower drawer, bloom card and compact mode, with all four garden themes, found nothing below 4.5:1 apart from disabled buttons. The light scheme is unchanged apart from the new header button.
+- The scheme choice survived a reload without a light flash. With System default, an emulated dark system applied after a reload; the emulator fires no change event, so the page also re-reads the system scheme on each sync, and a switch back applied without a reload.
+- At 460 px the header kept the title on one line in Chinese, English and Japanese, moving the controls to a second row in English and Japanese, with no horizontal overflow.
+- `scripts/dark-theme.py --check` confirms `ui/dark.css` matches the light stylesheets.
+
+The island in native Hindsight (Windows 0.11.1 and macOS) has not been checked yet.
+
+## Previous 0.22.0 results
 
 Verified on 2026-10-27 using Node 24.15.0, Python 3.14.4 and the simulated host in the Claude desktop browser pane, with synthetic data only.
 
