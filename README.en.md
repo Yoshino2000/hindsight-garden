@@ -1,85 +1,64 @@
-<p align="center"><img src="icon.png" width="72" alt="Time Garden icon"></p>
+<p align="center"><img src="icon.png" width="96" alt="Time Garden"></p>
 
-# Time Garden
+<h1 align="center">Time Garden</h1>
 
-[简体中文](README.md) · English
+<p align="center"><a href="README.md">简体中文</a> · English</p>
 
-Let a little everyday time become a garden. A third-party [Hindsight](https://github.com/Tomotsugu-dev/Hindsight) plugin that grows flowers from matching foreground activity, using your existing categories.
+A third-party plugin for [Backglance](https://github.com/Tomotsugu-dev/Backglance) (it used to be called Hindsight). Choose a category such as Reading, and a flower grows while you read. When it blooms, it goes into your yard.
 
-**[Download 0.23.0](https://github.com/Yoshino2000/hindsight-garden/releases/tag/0.23.0)** · [Install and use](docs/usage.en.md) · [Verification](docs/verification.md)
+<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="A yard with a dozen flowers and one more growing in a pot"></p>
 
-Version 0.23.0 shows the current pot on Hindsight's island, with a pause button there, and adds a dark mode.
+## How it works
 
-![A complete garden with its own furniture, compact navigation and motion controls](docs/screenshots/garden.jpg)
+1. Click **Plant a flower**. Choose a kind, a category and how long it should take.
+2. It grows while you use an app or a website in that category. It stops when you switch away and continues when you come back.
+3. When the time is up, it blooms and is planted in the yard.
 
-## A breeze through the flowers
+A longer time gives you a bigger flower.
 
-All eight flowers and their hidden palettes sway together, with small ground shadows following along. Each gust lasts 4.5 seconds, followed by 3–10 seconds of rest. Motion is optional and album previews stay still. Version 0.17.0 also fixes slow-write timing and old-worker recovery, while reducing repeated work for large collections.
+## The yard changes
 
-![Version 0.17.0: flowers and ground shadows sharing one gentle breeze](docs/screenshots/breeze.jpg)
+Once the flowers in your yard add up to 5 hours, a pond appears. After that come a shed (20 hours), a lamp (50) and a tree (100). At 200 hours a cat moves in.
 
-## A little surprise at bloom
+![The yard in a wide window with the pond, shed, lamp, tree and cat](docs/screenshots/wide.jpg)
 
-Each of the eight flowers has one hidden palette, with an independent **5%** chance per bloom. Keep it in the garden and album permanently. Older blooms keep their original colors; there is no guaranteed drop.
+Dark mode shows the yard at night.
 
-![Eight original and eight hidden palettes, arranged for comparison](docs/screenshots/hidden-colors.jpg)
+![The yard at night with the lamp on](docs/screenshots/night.jpg)
 
-This is a manually arranged palette demonstration, not a probability sample.
+The garden has other views too. Rain unlocks with 1 flower, evening with 10, and cherry blossom once you have grown all 8 kinds.
 
-![A hidden flower's details and task memory](docs/screenshots/hidden-detail.jpg)
+![Rain, evening and cherry blossom](docs/screenshots/weather.jpg)
 
-## Choose a flower, plant a little hope
+## Other features
 
-Eight plants. Pick an existing Hindsight category; the recommendation button combines it, or a random task, with the selected flower's name. Save reusable plans and leave a task memory for each flower.
+- 8 kinds of flowers. Each has a rare color with a 5% chance per flower.
+- An album sorted by week.
+- 52 badges.
+- Saved plans for settings you use often.
+- An option to lose progress when you stay away too long. Off by default.
+- The time left on the island at the top of the screen, with a pause button.
+- English, Chinese and Japanese.
 
-![Two-column planting: plants and plans on the left; names, categories and goals on the right](docs/screenshots/current.png)
+| Planting | Album | Badges |
+| :--: | :--: | :--: |
+| ![Choosing a flower, a time and a category](docs/screenshots/plant.jpg) | ![What bloomed each week](docs/screenshots/album.jpg) | ![Things in the yard, rare colors and growing time](docs/screenshots/goals.jpg) |
 
-## A little progress, whenever you return
+The screenshots show the Chinese interface.
 
-Cumulative mode is the default: switching away pauses growth. Progress sits beside the rules, task note and optional bloom notification. Interruption deductions are available if you choose them.
+## Install
 
-![Live English interface: a one-minute plant growing beside its rules and task memory](docs/screenshots/interface-en.jpg)
+In Backglance, open **Settings → Plugins**, find **时光花园** and install it. Or download the zip from [Releases](https://github.com/Yoshino2000/hindsight-garden/releases) and install it from the file.
 
-## Understand why growth pauses
+Requires Backglance 0.10.0 or later. The plugin market needs 0.10.2 or later.
 
-The current pot explains the observed app, domain, category and matching rule, with distinct messages for manual pause, missing information, mismatches and deleted categories.
+Updating keeps your flowers, album and badges.
 
-![Current pot with a concrete explanation of paused growth](docs/screenshots/why-growth.jpg)
+## Good to know
 
-## A garden for every week
+- Time is based on the app or website you are using. The plugin can't tell if you are paying attention.
+- Your data stays on your computer and the plugin never goes online. If you choose to delete its data when you uninstall, the garden is deleted too.
+- The pictures were made with AI. [Here is how](docs/artwork.md).
+- It is still being worked on and may have bugs. Please report them in [Issues](https://github.com/Yoshino2000/hindsight-garden/issues).
 
-Completed flowers stay in weekly albums, splitting into another garden after 25 plants. Browse the chronological index five weeks per page, with navigation for older pages. Weekly reviews summarize blooms, species and completed goal time; old flowers are never automatically deleted to make room.
-
-![Chronological weekly albums, small previews and a weekly review](docs/screenshots/album.jpg)
-
-## Collect five colours of memories
-
-Fifty-two permanent achievement levels fit into twenty-six cards, including sixteen new hidden-collection conditions. White, blue, purple, gold and rainbow badges keep each level's record. Open a card for conditions, progress and dates. Removing flowers does not revoke earned achievements.
-
-![Compact achievement cards and four complete garden themes](docs/screenshots/collection.jpg)
-
-![Achievement details retain each tier's conditions and earned record](docs/screenshots/achievement.jpg)
-
-## Change the garden's mood
-
-Meadow keeps its gentle swing. Light rain falls continuously in the rain theme and makes small splashes on the lawn. Dusk is a little darker, with three warm lamps and occasional fireflies. Blossom petals settle and fade on the grass. All four themes have expanding pond ripples and drifting lily pads; motion is optional.
-
-| Meadow | After the rain |
-| :--: | :--: |
-| ![Meadow with a swing](docs/screenshots/meadow.jpg) | ![Cool rain garden, leaf-canopy bench and ceramic frog](docs/screenshots/rain.jpg) |
-| **Lantern dusk** | **Blossom letter** |
-| ![Dusk garden with warm lanterns and a birdhouse](docs/screenshots/dusk.jpg) | ![Blossom garden with a torii, stone lanterns and washbasin](docs/screenshots/garden.jpg) |
-
-## Your interface language, your own words
-
-The interface follows the environment language by default: Simplified Chinese, English or Japanese, with English as the fallback. You can also pick a language in the top corner; bloom notifications use the same choice. Flower names, task memories and Hindsight category names keep their original text.
-
-![Live Japanese interface showing hidden-collection achievements](docs/screenshots/interface-ja.jpg)
-
-## Get started
-
-Download the ZIP and install it in Hindsight **Settings → Plugins**, then open **时光花园**. Requires Hindsight 0.10.0+; market installation requires 0.10.2+. Back up your data before updating. See the [detailed guide](docs/usage.en.md) for compatibility and rollback information.
-
-**Development is ongoing. Basic functionality is usable, but testing is not exhaustive and problems or risks may remain.** See [verification](docs/verification.md) and the [0.17.0 audit](docs/audit-0170.md) for this round's checks and final test results. Screenshots use an isolated simulated host and demonstration data. Apart from this version's breeze capture, images retain actual Chrome examples from 0.16.0 and earlier; some older examples remain Chinese. The final ZIP has not been installed in native Hindsight. OS notification delivery and long-running GPU performance are unverified. The runtime makes no network requests and stores data locally. Removing plugin data during uninstall removes the garden too.
-
-[Permissions and data](docs/usage.en.md#data-and-permissions) · [Development](docs/development.md) · [Artwork](docs/artwork.md) · [Verification](docs/verification.md) · [MIT](LICENSE)
+[Full guide](docs/usage.en.md) · [Development](docs/development.md) · [What was tested](docs/verification.md) · [MIT license](LICENSE), by Yoshino2000

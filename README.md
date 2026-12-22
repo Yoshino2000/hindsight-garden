@@ -1,87 +1,62 @@
-<p align="center"><img src="icon.png" width="72" alt="时光花园图标"></p>
+<p align="center"><img src="icon.png" width="96" alt="时光花园"></p>
 
-# 时光花园
+<h1 align="center">时光花园</h1>
 
-简体中文 · [English](README.en.md)
+<p align="center">简体中文 · <a href="README.en.md">English</a></p>
 
-让一段日常，长成一座花园。为 [Hindsight](https://github.com/Tomotsugu-dev/Hindsight) 制作的第三方插件：选择已有分类，累计前台使用时间，慢慢等花开。
+[Backglance](https://github.com/Tomotsugu-dev/Backglance)（原来叫 Hindsight）的第三方插件。选一个分类，比如「阅读」。你看书看论文的时候，花就在长。开了的花会种进院子。
 
-**[下载 0.23.0](https://github.com/Yoshino2000/hindsight-garden/releases/tag/0.23.0)** · [安装与使用](docs/usage.zh-CN.md) · [开发与验证](docs/verification.md)
+<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="院子里开了十几朵花，下面一盆正在长"></p>
 
-0.23.0：当前盆栽可以显示在 Hindsight 的岛上，能直接暂停或继续；新增深色模式。[本版说明](docs/features-0230.md)
+## 怎么玩
 
-![时光花园：完整花圃、专属装饰、顶部动效开关和紧凑切园导航](docs/screenshots/garden.jpg)
+1. 点「种一盆」，选一种花、一个分类，再定个时间。
+2. 用这个分类里的程序或网站时，花就长。切走会停，回来接着长。
+3. 时间够了就开花，自动种进院子。
 
-## 一阵风，轻轻经过
+定的时间越长，开的花越大。
 
-八种花与隐藏配色一起轻摇，贴地小阴影跟着缓动。一阵风持续 4.5 秒，结束后静歇 3–10 秒；可随时关闭，相册小图保持安静。0.17.0 也修正了慢写入时的计时与旧后台恢复问题，减少大收藏的重复刷新。
+## 院子会变
 
-![0.17.0：同一阵风中的花朵与贴地阴影](docs/screenshots/breeze.jpg)
+院子里的花加起来用了 5 小时，会多一个池塘。再往后有小屋（20 小时）、灯（50 小时）和大树（100 小时），到 200 小时会来一只猫。
 
-## 等花开，也等一次梦色相遇
+![窗口拉宽以后的院子，池塘、小屋、灯、大树和猫都有了](docs/screenshots/wide.jpg)
 
-八种花各有一种隐藏配色，每次开花独立有 **5%** 概率遇见。结果永久留在花园与相册，旧花保持原色，没有保底。
+深色模式下是晚上。
 
-![八种普通配色与八种隐藏配色对照](docs/screenshots/hidden-colors.jpg)
+![晚上的院子，灯亮着](docs/screenshots/night.jpg)
 
-上图是人工安排的配色展示，不是概率抽样结果。
+花园的样子也能换。开过 1 朵花就能选雨天，10 朵能选傍晚，8 种都开过能选樱花。
 
-![隐藏配色花朵的详情与任务记忆](docs/screenshots/hidden-detail.jpg)
+![雨天、傍晚和樱花](docs/screenshots/weather.jpg)
 
-## 选一朵花，种下一点期待
+## 还有这些
 
-八种植物。直接选 Hindsight 分类；点「推荐」，把分类或随机任务名与花名组合。可保存方案，也可给这朵花留一句任务记忆。
+- 一共 8 种花，每种还有一个少见的颜色，每朵有 5% 的概率开出来。
+- 相册按周排，想看哪一周都能翻到。
+- 52 个成就。
+- 常用的设置能存成方案，下次直接选。
+- 怕自己老切走，可以打开「切走太久扣进度」。默认关着。
+- 屏幕顶部的岛上能看到还差多久，也能在那儿暂停。
+- 有中文、英文和日文。
 
-![双列播种页：左侧选植物与方案，右侧推荐花名、设置分类与时长](docs/screenshots/current.png)
+| 种一盆 | 相册 | 成就 |
+| :--: | :--: | :--: |
+| ![选花、定时间、选分类](docs/screenshots/plant.jpg) | ![每周开了哪些花](docs/screenshots/album.jpg) | ![院子里的东西、异色花和养花的时间](docs/screenshots/goals.jpg) |
 
-## 日常积累，暂停也没关系
+## 安装
 
-默认累计模式，中断只暂停。左侧看生长进度，右侧查看规则、任务记忆和开花通知；需要时也能自行启用中断扣减。
+打开 Backglance 的「设置 → 插件」，找到「时光花园」装上就行。也可以去[发布页](https://github.com/Yoshino2000/hindsight-garden/releases)下载 zip，再选「从文件安装」。
 
-![当前盆栽双列页：进度与规则、任务备注并排展示](docs/screenshots/growing.png)
+要 Backglance 0.10.0 以上，从插件市场装要 0.10.2 以上。
 
-## 知道为什么生长，也知道为什么暂停
+老用户直接升级，花、相册和成就都还在。
 
-当前盆栽会展示识别到的程序、网站、分类和匹配结果。手动暂停、缺少信息、规则未匹配、分类删除都有具体说明。
+## 要注意的
 
-![当前盆栽的生长原因说明](docs/screenshots/why-growth.jpg)
+- 时间是按你用的程序和网站算的，有没有走神算不出来。
+- 数据都在你电脑上，插件不联网。卸载时选了删除数据，花园也就没了。
+- 图是用 AI 画的，[画法在这里](docs/artwork.md)。
+- 还在改，可能有 Bug。碰到了去 [Issues](https://github.com/Yoshino2000/hindsight-garden/issues) 说一声。
 
-## 每一周，都有自己的花园
-
-按周收藏，种满 25 株自动分园。相册按时间先后每页展示 5 周，超过后翻页，旧花不会为了腾位置而自动删除。周回顾展示已开花数量、品种与完成目标时长。
-
-![按时间排列的每周花园、缩略图与周回顾](docs/screenshots/album.jpg)
-
-## 把时光，收进五色徽章
-
-52 级永久成就收在 26 张卡片中，包含新增的 16 项隐藏收藏条件。白、蓝、紫、金、彩五档徽章保留各级记录；点开可看条件、进度和日期。删花不撤回已获得成就。
-
-![紧凑的分级成就与四种整体花园主题](docs/screenshots/collection.jpg)
-
-![成就详情保留各级条件与获得记录](docs/screenshots/achievement.jpg)
-
-## 给花园换个心情
-
-草木晴日有轻摆秋千；雨后小憩持续落少量细雨，触地后泛起小水花；晚灯花园略暗，三盏暖灯映着草地。樱枝来信有落地渐隐的花瓣。四个主题都有水波与荷叶微漂，动效可关闭。
-
-| 草木晴日 | 雨后小憩 |
-| :--: | :--: |
-| ![草木晴日：浅绿花园与秋千](docs/screenshots/meadow.jpg) | ![雨后小憩：雨后青绿、叶伞长椅与陶蛙](docs/screenshots/rain.jpg) |
-| **晚灯花园** | **樱枝来信** |
-| ![晚灯花园：紫暮配色、暖灯与木鸟屋](docs/screenshots/dusk.jpg) | ![樱枝来信：和风鸟居、石灯笼和手水钵](docs/screenshots/garden.jpg) |
-
-## 用熟悉的语言，留下自己的记录
-
-默认跟随环境语言显示简体中文、English 或日本語，其他语言回退英语；也可以在右上角手动选择，开花通知同样使用所选语言。你写的花名、任务备注和 Hindsight 分类名保持原样。
-
-![真实英文界面：一分钟生长中的双列盆栽](docs/screenshots/interface-en.jpg)
-
-![真实日文界面：隐藏收藏成就](docs/screenshots/interface-ja.jpg)
-
-## 开始使用
-
-下载 ZIP，在 Hindsight「设置 → 插件」中安装，打开「时光花园」即可。需要 Hindsight 0.10.0+；从插件市场安装需 0.10.2+。升级前请备份数据，具体兼容与回退说明见[详细指南](docs/usage.zh-CN.md)。
-
-**仍在开发迭代，基础功能已可用，未经严格全面测试，可能有问题和风险。** 本轮检查与最终测试结果见[验证范围](docs/verification.md)及[0.17.0 审查](docs/audit-0170.md)。截图使用隔离模拟宿主和演示数据；除本版风动图外，其余图片沿用 0.16.0 及更早的真实 Chrome 示例，部分旧图为中文。最终 ZIP 尚未原生安装验证，操作系统通知与长期 GPU 表现也未验证。插件运行时不联网，数据保存在本机；卸载时删除插件数据也会删除花园。
-
-[权限与数据](docs/usage.zh-CN.md#权限和数据) · [开发说明](docs/development.md) · [素材来源](docs/artwork.md) · [验证范围](docs/verification.md) · [MIT](LICENSE)
+[详细说明](docs/usage.zh-CN.md) · [开发](docs/development.md) · [测过什么](docs/verification.md) · [MIT 许可](LICENSE)，作者 Yoshino2000

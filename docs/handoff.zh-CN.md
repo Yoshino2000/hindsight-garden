@@ -4,6 +4,8 @@
 
 本文以 **0.17.0 / `6851b0385a4856ee03121e071b710ab4c0913cdd`** 为代码基线，整理开发过程、设计理由、已经踩过的坑和接手方式。历史版本的尝试不等于当前行为；下文的“当前”均指这个基线。交接文档本身不属于已发布的 0.17.0 安装包。
 
+0.24.0 把图、页面和样式都换了，这里写到的界面、图和对应的文件以[开发文档](development.md)为准。存储、计时和成就的部分没变。
+
 ## 1. 先了解交接状态
 
 | 项目 | 已核验状态 |
@@ -100,8 +102,8 @@ flowchart LR
 | [ui/focus-status.js](../ui/focus-status.js) | 解释生长或暂停原因 | 缺信息、未匹配、已删除、读取失败要区别处理 |
 | [ui/variants.js](../ui/variants.js) | 隐藏款花瓣选择性换色 | 保留绿叶、花盘、轮廓和原 alpha；滤镜 ID 唯一 |
 | [ui/ambience.js](../ui/ambience.js) | 鸟蝶调度、固定主题装饰层 | 访客少量定时器；不逐帧跑 JS；缩略图静止 |
-| [ui/breeze.js](../ui/breeze.js) / [CSS](../ui/breeze.css) | 同步风和粗略地影 | 任意时刻最多一个共享 timer；花和影同时重启、同时停止 |
-| [ui/themes.css](../ui/themes.css)、[theme-effects.css](../ui/theme-effects.css)、[pond.css](../ui/pond.css) | 整体颜色、雨/樱/灯、池塘 | 不改变地形和生长；效果与地物位置、运动设置一致 |
+| [ui/breeze.js](../ui/breeze.js) / [CSS](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/ui/breeze.css) | 同步风和粗略地影 | 任意时刻最多一个共享 timer；花和影同时重启、同时停止 |
+| [ui/themes.css](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/ui/themes.css)、[theme-effects.css](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/ui/theme-effects.css)、[pond.css](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/ui/pond.css) | 整体颜色、雨/樱/灯、池塘 | 不改变地形和生长；效果与地物位置、运动设置一致 |
 | [scripts/preview.py](../scripts/preview.py) | 隔离模拟宿主 | 临时数据、真实提取桥、严格 CSP；不是原生安装证明 |
 | [scripts/package.py](../scripts/package.py) | 白名单打包与校验和 | 新模块/素材/文档要登记；宿主注入桥不能打进 ZIP |
 
@@ -358,7 +360,7 @@ node test/store-performance.cjs
 - [验证记录](verification.md)：按版本保留的结果与未验证项。
 - [0.17 功能说明](features-0170.md)、[0.16 功能说明](features-0160.md)：近期行为与兼容变化。
 - [Forest 阅读取舍](design-notes-forest.md)：0.11 阶段的历史设计快照，不是当前完整待办表。
-- [植物素材说明](artwork.md)、[环境素材](artwork-ambience.md)、[鸟蝶图集](artwork-ambience-070.md)、[主题素材](artwork-themes-0120.md)：原始提示词、来源与图集约束。
+- [植物素材说明](artwork.md)、[环境素材](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/docs/artwork-ambience.md)、[鸟蝶图集](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/docs/artwork-ambience-070.md)、[主题素材](https://github.com/Yoshino2000/hindsight-garden/blob/6851b0385a4856ee03121e071b710ab4c0913cdd/docs/artwork-themes-0120.md)：原始提示词、来源与图集约束。
 - [植物介绍来源](plant-guide-sources.md)：图鉴内容的依据；不要凭新插画自行断言具体物种。
 
 原 29 张植物/场景 PNG 在 0.17 保持不变；隐藏色是 SVG 选择性换色，图标是独立的透明绿色线条标记。增加新素材时延续现有风格和来源记录，检查真实透明通道与帧边界，保持图集、根部、投影和阴影约定一致。

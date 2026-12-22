@@ -1,219 +1,85 @@
 # Development
 
-## References and style
+Start with Backglance's plugin docs: [getting started](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/docs/en/getting-started.md), [API](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/docs/en/api.md) and [permissions](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/docs/en/permissions.md).
 
-Read the author's [getting started](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/docs/en/getting-started.md), [API](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/docs/en/api.md), [permissions](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/docs/en/permissions.md), and [contribution requirements](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/CONTRIBUTING.md).
+Plain JavaScript, no framework and no bundler. The page and the worker load the same small files with script tags and `importScripts`. Two-space indentation, double quotes, semicolons.
 
-The reference plugin is [Focus](https://github.com/Tomotsugu-dev/hindsight-focus), particularly its classic worker entry, pure `core.js`, SQLite `store.js`, and `ui/main.js`. Time Garden uses the same small-module approach, two-space indentation, double quotes and semicolons. It has no runtime framework or bundler. Its rules, UI and art are independently implemented; Focus source and illustrations are not copied.
+This file describes the current version. How it got here is in the `features-*.md` notes and the git history.
 
 ## Files
 
-| File | Responsibility |
-|---|---|
-| `background.js` | Serialize fresh focus events and timer ticks; deliver bloom notifications after persistence |
-| `core.js` | Pure matching, growth, interruption, planting plans, task notes and persistent milestones |
-| `store.js` | Parameter-bound SQLite archives, version-checked hot-state writes and atomic schema migration |
-| `i18n.js` | Offline Chinese/English/Japanese UI, metadata and notification-template translations shared with the worker |
-| `ui/main.js` | DOM UI, validated commands and polling |
-| `ui/plant-guide.js` | Offline origin, story, cultural meaning and source data for eight plants |
-| `ui/collection.js` | Theme definitions, unlock lookup and completed-goal time formatting |
-| `ui/ambience.js` | Randomized visitor timers; CSS performs flights, wing poses and shadows |
-| `ui/style.css` | Responsive garden, compact view and stage-sprite display |
-| `ui/album.css` | Bounded chronological week index, fixed review/album panel and scope controls |
-| `ui/features.css` | Planting-plan controls, task notes, review, milestones and theme appearance |
-| `ui/compact.css` | Denser two-column current-pot and planting layouts, excluding compact-pot mode |
-| `ui/achievements.css` | Filterable compact achievement list and its nonmodal detail drawer |
-| `ui/themes.css` | Complete scene palettes, replacement props and static miniature equivalents |
-| `ui/theme-effects.css` | Bounded CSS-only rain, splashes, lamplight, fireflies and falling petals |
-| `ui/pond.css` | Clipped ripples, reflections and independently drifting lily pads for all themes |
-| `ui/focus-status.js`, `ui/focus.css` | Explain matching and display bounded observed-growth statistics |
-| `ui/variants.js`, `ui/variants.css` | Selective SVG petal palettes, hidden markers and detail presentation |
-| `ui/breeze.js`, `ui/breeze.css` | One shared alternating wait/gust timer; synchronized flower and coarse shadow transforms |
-| `ui/drawer.css` | Nonmodal right-side flower-detail overlay |
-| `garden-layout.js` | Pure local-week grouping/review, album pages and stable center-out positions, 25 flowers per garden |
-| `assets/*.png` | Eight high-definition five-stage potted plant strips for growth and selection |
-| `assets/garden/*.png` | Eight independently generated, simpler ground-planted garden sprites |
-| `assets/ambience/*.png` | Original layered swing, three bird pose atlases and butterfly variants |
-| `assets/collection/*.png` | Original milestone/theme illustrations and 0.12.0 three-prop theme atlases |
-| `assets-source/` | Full-size original artwork. Not packaged; `python -X utf8 scripts/resize-assets.py` regenerates the runtime copies in `assets/` |
-| `test/*.test.cjs` | Isolated deterministic rules/store/worker tests |
-| `scripts/preview.py` | Local simulated host, actual extracted bridges and temporary SQLite |
-| `scripts/package.py` | Allowlisted, deterministic installable ZIP and release metadata |
+| File | What it does |
+| --- | --- |
+| `background.js` | Worker. Takes focus events and timer ticks one at a time, saves, then sends notifications |
+| `core.js` | The rules, without side effects: matching, growing, losing progress, blooming, plans, goals |
+| `store.js` | SQLite. One row for the changing state, one row per finished flower |
+| `garden-layout.js` | Groups flowers into weeks and gardens of 25 |
+| `island.js` | What the island shows |
+| `i18n.js` | English and Japanese for every Chinese sentence |
+| `ui/main.js` | The page |
+| `ui/scene-data.js` | Where flowers stand, how big they are, what the yard gains and when |
+| `ui/collection.js` | Goal groups, weather themes, plan labels, suggested names |
+| `ui/focus-status.js` | Why the flower is growing or not |
+| `ui/plant-guide.js` | Notes about each flower, with sources |
+| `ui/variants.js` | Names of the rare colors |
+| `ui/ambience.js`, `ui/breeze.js` | Birds, butterflies, rain, fireflies, petals and wind |
+| `ui/scheme.js` | Sets light or dark before the first paint |
+| `ui/style.css` | Colors, type, buttons and form controls |
+| `ui/scene.css` | The yard and everything standing in it |
+| `ui/panels.css` | Planting, the pot, album, goals and settings |
+| `assets-source/` | Original drawings and prompts. Not packaged. See [artwork](artwork.md) |
+| `scripts/` | Art builders, the local test host and the packager |
 
-The worker and page share versioned state. Compare-and-swap writes retry from a fresh read so a page command cannot silently overwrite a worker's growth update. Notifications must follow a successful state commit, rather than happen during a reducer retry. The one active plant prevents overlapping-rule double credit. A worker identity prevents an older worker from advancing a new worker's session.
+## The yard
 
-## Storage and upgrade
+The whole window is one picture. It is 480 units wide in a tall window and 720 in a wide one, and it is anchored to the bottom so the pot and the sign are always visible. `scene.css` picks the picture from the weather, light or dark, and the shape of the window.
 
-Version 0.5.0 separates the hot runtime state from completed flowers. Mature plants are archived as individual SQLite rows instead of rewriting the entire garden every two seconds. Loads check an archive revision and reuse the cached collection while it is unchanged. The fixed 200-plant cap is removed, with no automatic deletion of old plants. This is not unlimited storage: `storage_mb` increases from 4 to 64, while Hindsight's per-value/per-row 256,000-byte limit and other database limits remain in force. A full database must report insufficient space and retain existing records. Version 0.11.0 retains schema 2, the 64 MB allowance and seven API permissions. It adds hot-state fields for `plans`, `lastPlanting`, `collection` and `earnedAchievements`, plus optional `taskNote` on active and mature plants; the matching and growth rules remain unchanged.
+Flowers fill the plots in planting order. `garden-layout.js` gives each flower a plot number, and `scene-data.js` holds the position of each plot in both pictures, in percent. Renaming a flower or adding one never moves the others.
 
-Version 0.12.0 keeps these storage, permission and growth boundaries. `achievementRevision: 2` marks the expanded achievement catalog. An existing permanent collection counter is reused to award newly reached catalog entries in one CAS update; the upgrade does not scan the mature archive or replace the original four earned timestamps. New awards use the verification instant. Gardens older than 0.11.0 still establish their one-time archive baseline as described below.
+The size comes from the goal: under 45 minutes, under 2 hours, and longer.
 
-Schema-1 to schema-2 migration uses a compare-and-swap state update and SQLite triggers so archive insertion and state conversion are atomic within the database write. It must not depend on a transaction held across separate host calls: the host opens a new database connection for each call. If an archive operation fails, the entire migration transaction rolls back, preserving the old state. Keep the active plant, progress, preferences and existing completed-plant metadata. Test failures and contention explicitly; do not count layout stress tests as evidence of migration integrity.
+The yard's extras depend on the total goal time of the flowers in the garden. An earlier week adds up only the weeks until then. Nothing about this is stored.
 
-Back up the plugin database before upgrading, with Hindsight stopped or through SQLite online backup. Releases before 0.5.0 do not understand schema 2. Returning to one of those releases requires restoring the backup made before migration, not running example deletion commands against a live garden or merely reinstalling an older ZIP. The seven API permissions are unchanged from 0.4.0; the storage increase introduced in 0.5.0 appears in normal update authorization when coming from an earlier release.
+## Timing
 
-Schema 2 does not make downgrades from 0.11.0 safe. Versions 0.5.0–0.10.0 do not preserve the new hot-state fields when normalizing and writing state, and cannot preserve an active plant's task note. Do not downgrade or run old and new versions together. Restore a consistent pre-upgrade backup to return to those versions. An older version's successful schema-2 read does not establish compatible writes.
+- Only time the running worker has seen counts. There is no catching up after sleep or while Backglance was closed.
+- A gap of more than ten seconds, or a clock that runs backwards, drops the current observation and any pending loss.
+- `background.js` notes when each focus event arrived, and `core.js` settles up to that moment, even if the write before it was slow.
+- The worker ticks every 2 seconds. A tick that changes nothing but the clock is kept in memory for up to 6 seconds.
+- Leaving starts the seconds of grace once. Switching between other apps doesn't restart it. One loss per absence. Pausing or leaving the computer cancels it.
 
-After a 0.12.0 update, 0.11.0 also cannot be used as a downgrade: it rejects achievement IDs outside its original four-entry catalog. Do not remove IDs, edit the database or bypass the compatibility guard to make an old version start. Restore a consistent pre-upgrade backup when returning to a previous release.
+## Data
 
-The persistent SQLite `garden_require_features_v1` trigger runs before updates to the state value. Once the old row contains a `collection` object, `plans` array and `earnedAchievements` object, a new row that drops those fields or changes their required types is rejected with `RAISE(ABORT)`. This blocks legacy reducer writes that would discard the new metadata; the old page or worker receives an error and must be closed and reopened on the latest version. Initial schema-1 migration, other state keys and the current version's internal archive-cleanup update remain allowed. This guard is a compatibility boundary, not permission to downgrade or a substitute for a consistent backup.
+Schema 2, goal revision 4, 64 MB. Things that must not change without a migration:
 
-The first read of an older schema-2 garden establishes `collection` from an aggregate of the current archive, then commits it with the hot version and the same archive revision guard. Schema-1 migration establishes this baseline from its existing garden in the same migration write. Later blooms increment `totalBlooms`, add their species and award any reached milestones in the same CAS commit as archive insertion. Deletes never decrement this lifetime progress or revoke `earnedAchievements`; ordinary worker ticks do not rescan the collection. Flowers deleted before the baseline are unknown. `verifiedAt` and badges awarded at upgrade record the verification instant, not a guessed historical date.
+- keys in the saved state, goal ids and flower ids
+- `variantRoll`: drawn once when a flower is planted and never drawn again. Below 0.05 the flower is rare
+- goals already earned. Removing flowers doesn't take them back
 
-Plans are bounded to 20, with 1–40-character names. `savePlan` upserts an ID and `deletePlan` removes it. Reusable settings contain species, target minutes, rules and penalty settings; neither the flower's name nor `taskNote` is copied. `lastPlanting` uses the same reduced settings. Loading a plan fills the form without starting a plant. Category IDs remain matching keys; the UI reports missing/unreadable categories and validates category rules before planting. A saved strict penalty remains visible in the plan preview and loaded form.
+Triggers in the database refuse writes from old versions that would drop newer fields. Every write checks the version it read, and a conflict is read and tried again.
 
-In 0.12.0 `GardenCollection.planLabel` formats choices as the saved custom name, current category/rule labels and target minutes. Category display names come from the current catalog, with saved labels as a fallback. This is presentation only: it does not rewrite old custom names or replace category IDs. Enter in `#plan-name` saves the plan and is excluded from the planting form's Enter-to-plant handler. Changing tabs clears stale success notices and page-action errors while retaining a current background runtime error.
+`createStore(..., { readonlyArchive: true })` hands the page the same frozen list until a flower changes. `renderGarden` returns early for the same view, so polling doesn't rebuild the page.
 
-`taskNote` is optional, limited to 280 characters and retained through bloom. The `note` command edits an active or archived plant through the same versioned store. New notes do not overwrite an unrelated legacy `note` metadata field. Old flowers render an empty task memory rather than receiving a fabricated task or activity snapshot. Notification bodies contain the flower's name, not its task note.
+## Text
 
-## Timing decisions
+Chinese is the key and the source. `t()` looks up the page's own sentences. `message()` translates sentences that come from `core.js`, `store.js` and `background.js`, including ones with names in them. A test fails if a sentence has no translation.
 
-Only matching, not-away foreground stretches observed by the running worker earn time. No sleep or offline catch-up. A backwards clock or gap over ten seconds invalidates the observed focus and pending penalty. Boot also clears them. Page commands do not invent elapsed time.
+Names, notes and category names written by people are never translated. Everything goes in through `textContent`.
 
-The worker still ticks every 2 s, but a tick that changes only `lastAt`/`heartbeatAt` is kept in memory until the older of those two saved clocks would pass 6 s (`IDLE_WRITE_MS`). Growth, a deduction, a gap reset, an upgrade or a clock behind the saved one is written on that same tick. Idle time (no pot, paused, away or non-matching) therefore writes once per 6 s instead of once per 2 s. The saved clock stays within the 10 s unobserved gap and the page's 12 s freshness check. A focus change that arrives while a tick waits in the queue settles the clock itself; the waiting tick is skipped.
+## Limits of the host
 
-Category rules use the `category.id` or `category.superCategory.id` in `focus.changed`. The page reads `categories.list` and `super_categories.list` to display choices. It never copies application membership lists or infers categories from names. IDs are opaque, case-sensitive values; stored labels are optional display snapshots, not matching keys. A rules-only page command preserves the active plant and its progress and clears pending interruption, so changing a rule cannot itself charge a penalty. Existing schema-1 app/domain gardens from 0.1.0 enter through the atomic migration described above.
+The page runs in a sandboxed frame with a strict policy: no inline scripts, no `onclick`, no form navigation, nothing from outside the package. `../_page.js` is put there by Backglance and must not be in the zip.
 
-The garden view is a decorative SVG/CSS scene plus real interactive plant images, not a metadata card grid. `GardenLayout` places completed plants by planting date (`createdAt`) and ID, using fixed center-out slots with depth order. Each garden holds 25 plants. Since 0.6.0 the selected panorama sits above the album. Version 0.9.0 exposes weekly/whole-collection controls at the top level and replaces the secondary week menu with directly clickable cards. Version 0.10.0 introduced an older-to-newer vertical timeline and placed the live album under its selected row. Version 0.11.0 keeps chronological selection but places a compact bounded index beside a fixed review/album panel, avoiding page-length growth as weeks accumulate. Narrow windows stack the sections. Week rows and garden thumbnails each use groups of at most 12; the week list has a 260-pixel internal scroll limit, or 168 pixels in narrow windows. Date navigation selects the containing local Monday week, including an empty one. Explicit week changes animate for 220 ms and respect reduced-motion settings. The layout module's newest-first week index remains unchanged. The main scene renders only its selected garden. Garden sprites are different compositions from the high-definition pot artwork, not just CSS-scaled versions of it.
+## Run it
 
-`GardenLayout.createView` returns `review: { count, speciesCount, targetMs, species }` for the entire selected week or all-time collection, independent of the current page and thumbnail group. `species` contains `{ id, count, targetMs }` entries. Each week-index entry also includes completed-goal `targetMs` and `speciesCount`. Only valid completed-goal durations are summed; missing or malformed values are not inferred from progress or dates. The active pot is excluded. A cross-week plant contributes its whole target to its bloom week, so this is not daily activity or actual weekly focus time. No new history/statistics permission or daily ledger is introduced.
+```
+npm test
+python3 scripts/preview.py --port 8766
+python3 scripts/package.py
+```
 
-The island top and side faces share their boundary coordinates, with a consistent 25-unit side depth. Pond water plants and lily pads, pebbles, a watering can, a wooden sign, birds, butterflies and mossy grass are decorative scenery. They never add archive records, completed flowers or earned growth time.
+Tests need Node 22.13 and Python 3.11 or later. On Windows use `py -3`.
 
-The 0.6.0 geometry change concerned the flowerbed's front point against the path and pebbles, separate from the earlier island-side-face repair. Version 0.7.0 extends the shared projection to the whole island, flowerbed edges/grid and planting positions, with a 4/7 projected-axis slope and matching left-right geometry. The front edge remains clear of the walkway.
+The preview needs the Backglance source in a folder called `Hindsight` next to this one. It takes the real page and worker bridges from there and uses the same sandbox and policy. Focus events and notifications are simulated, and the database is temporary.
 
-Version 0.8.0 increases the flowerbed area by 23.5% and scales peripheral scenery to 0.8, while retaining that shared 4/7 projection. The watering can has one close-fitting base shadow; the old grey stone-like patch is removed. The swing seat shadow is a small quadrilateral aligned to the atlas's seat direction, including its static pose.
-
-Version 0.9.0 adds static, faint SVG distance scenery at the four corners: a round-crowned tree and slope behind the left, distant hills and a hedge behind the right, and small stone paths with grass in the two front corners. Its layer is below the island at opacity 0.26 and clips out the island region, so it cannot cover the garden. Album miniatures hide this distant scenery. All source PNG pixels remain unchanged.
-
-Version 0.10.0 enriches that same clipped layer with canopy highlights, layered hills and conifers, a small seed basket, ferns and verge details, at opacity 0.56. The original island, flowerbed and flower roots remain unchanged. Scenery is static native SVG, with no extra timer or external request. [Forest design notes](design-notes-forest.md) distinguish the article's historical observations, the features implemented in 0.11.0 and remaining proposals.
-
-Version 0.11.0 adds four persistent milestones: `first-bloom` at 1 bloom, `ten-blooms` at 10, `all-species` at all eight species and `hundred-blooms` at 100. The `meadow` theme is available initially; `rain`, `dusk` and `blossom` require the first three milestones respectively. `GardenCollection` checks unlocks and falls back to the default for an unknown or locked theme. The selected theme is a local-storage display preference; it does not change timing, penalties, plant positions or records. New `assets/collection/milestones.png` and `themes.png` are original 2172 × 724 transparent PNG atlases generated with the built-in image tool to match the existing cute painted art. Existing plant and ambience PNGs are unchanged. See [0.11.0 feature notes](features-0110.md).
-
-Version 0.12.0 expands the catalog to 20 permanent achievements: total-bloom thresholds of 1, 5, 10, 25, 50, 100, 250, 500 and 1,000; species-count thresholds of 2, 4 and 8; and one first-bloom entry for each of the eight species. Progress still uses the permanent counter and species set, not the currently deletable archive. The compact filterable list uses 32-pixel artwork, or 28 pixels in narrow windows. A selected achievement opens its condition, description, progress, earned date and any theme reward in a nonmodal right-side drawer. It does not select a flower or change collection records.
-
-The new `props-rain.png`, `props-dusk.png` and `props-blossom.png` are originally generated transparent three-cell atlases in `assets/collection/`. Rain replaces the swing/sign/watering-can positions with a leaf-umbrella bench, birdbath and ceramic frog; dusk uses a lantern arch bench, birdhouse and pumpkin decoration; blossom uses a torii, shrine stone lantern and bamboo water basin. Meadow retains the original props. Replacement props use simple fixed shadows, without per-frame shadow computation. The large scene and miniatures use matching theme props and palette; miniatures stay still. Palettes cover lawn, front faces, flowerbed/grid, pond, fence, paths, distant leaves and page/card surfaces. Flower illustrations receive no color filter. Projection, plot positions, visitor schedule and growth timing remain unchanged. See [0.12.0 feature notes](features-0120.md).
-
-Ambient scene artwork is generated originally with the built-in image-generation tool and bundled locally, preserving the original PNG pixels. Version 0.7.0 keeps the two-layer swing and lilac butterfly and adds three three-pose bird atlases (blue tit, robin and greenfinch) plus honey-orange and sky-blue butterflies. Complete new prompts are in [0.7.0 ambience artwork](artwork-ambience-070.md); [the original ambience notes](artwork-ambience.md) retain the earlier sources.
-
-| Large-scene motion | Timing |
-|---|---|
-| Swing | ±4 degrees over 8.5 seconds |
-| Birds | First visit after 2.5 seconds; subsequent starts 15–30 seconds apart, randomly choosing species, direction and height; each flight lasts 6 seconds |
-| Bird wings | Three source poses play up → middle → down → middle over a 0.72-second cycle |
-| Butterflies | First visit after 6 seconds; subsequent starts 24–40 seconds apart with a random color variant; each flight lasts 12 seconds |
-| Pond | Ripple cycle 7 seconds; reflection cycle 9 seconds |
-
-In 0.9.0 bird width changes from 5.8% to 3.6% of the scene, about 38% smaller, with matching shadow scale. Visit intervals, the three bird variants and the wing-pose animation remain unchanged.
-
-Static objects use fixed SVG shadows, the swing seat uses its aligned quadrilateral, and flying animals use simple CSS ellipse shadows. The expanded rear lawn accommodates all four swing feet. Frame placement, the moving seat edge and fixed foot shadows are calibrated against the atlas's actual alpha bounds. A clip matching the grass outline contains bird shadows. JavaScript schedules visitors, without a per-frame update loop or shadow filters. Only the large scene animates; album thumbnails remain static. Disabling motion, reduced-motion settings, leaving the garden tab or hiding the page cancels the currently visible bird and butterfly flights while retaining the remaining wait for their next visits; it pauses continuous swing and water animations. A cancelled flight does not resume midway. These display changes do not pause the background growth worker. Keep this plain DOM/CSS behavior within the existing classic-script structure, without a UI framework or external resources.
-
-The current-pot view exposes the complete planting form whenever no plant is active. In 0.12.0, normal mode uses two columns at viewport widths of at least 540 CSS pixels. The planting form puts presets and species in a 38% column beside a 62% plan column. An active plant uses a 44% plant/progress column beside a 56% agreement/rules/task/notification column; its illustration is 200 pixels with reduced surrounding space. Below the breakpoint these sections stack, and the planting species selector uses four columns. The high-definition gallery remains a collapsed native `details` section. All density overrides exclude `body.compact`, preserving the separate compact-pot layout. Presets live inside the planting form's catalog column without a nested form or duplicate controls. These layout changes do not alter stored plants.
-
-The 0.8.0 gallery uses 150-pixel plant art beside short offline reading cards. `GardenPlantGuide` supplies each plant's representative botanical name, origin, story, qualified cultural meaning and source labels/URLs. Sources include Kew POWO, RHS, universities and Greenaway's public-domain historical flower-language text. Custom meanings are explicitly labelled as the garden's interpretation. Full references and verification boundaries are in [plant guide sources](plant-guide-sources.md); the module makes no network requests and does not identify the original stylized artwork as an exact species.
-
-The bloom-notification setting is one DOM control. It is moved into the right-hand planting plan when no pot is active and into the active pot's plan card otherwise; it is not cloned and has no extra bottom settings card. Its value still uses the existing persisted notification preference, without a new permission or data migration.
-
-Whole-collection and weekly views include the complete archive without a fixed plant-count cutoff. Weekly grouping uses `bloomAt` and calendar weeks in the user's local time zone: Monday 00:00 inclusive to the next Monday 00:00 exclusive. Calendar arithmetic handles daylight-saving changes rather than assuming that every week is exactly 168 hours. Historical records without a usable bloom timestamp fall back to their planting timestamp for display only. Direct week cards include the current week, weeks with completed flowers and an explicitly selected empty week. An empty current week points to flowers in historical weeks instead of implying that the archive is empty. More than 25 flowers in a week produce additional gardens within that week.
-
-Version 0.9.0 starts the album in weekly mode regardless of a previously stored whole-collection preference, while retaining the saved week and garden page. Garden display preferences remain in local storage, alongside separate compact-view and ambient-motion preferences; collection data stays in SQLite. Explicit flower selection opens a nonmodal right-side overlay drawer without scrolling to content below the garden or blocking other flowers. Selecting another flower updates it. Rename/delete controls stay inside the drawer. The close button, Escape or an outside click closes it; changing mode, week, garden or tab clears the selection. Polling, blooming and pagination must not implicitly select the first flower or reopen details. Demo gardens and weekly fixtures exist only in the isolated preview tools and are excluded from the package.
-
-An interruption begins when a matching stretch switches to a nonmatching app/domain. Other nonmatching events do not restart its grace period. After grace, one deduction applies to that whole interruption. Matching return cancels/rearms it. Away, manual pause and unobserved gaps cancel it without penalty. A percentage is measured against the progress at deduction time; a fixed penalty is measured in minutes; both clamp at zero.
-
-All user-facing text is inserted with `textContent`. Inline scripts, `onclick`, form navigation and outside resources are incompatible with the host sandbox/CSP. The page loads Hindsight's injected `../_page.js`, which must never be shipped in the ZIP. Save actions use explicit buttons, browser validation and intentional Enter handling.
-
-## Run locally
-
-Run `npm test` with Node 22.13 or later and Python 3.11 or later. The SQLite host-limit test runs `py -3` on Windows and the `PYTHON` executable path or `python3` on other platforms. The downgrade check uses frozen local 0.4.0 fixtures, so the tests also work in a source archive without `.git` and do not fetch old code. Run `python scripts/package.py` with Python 3 to build the ZIP. On Windows, `npm run build` uses `py -3`.
-
-For browser checks, put Hindsight source in the sibling `Hindsight` folder, then run `python scripts/preview.py --port 8766`. The preview extracts the real `PAGE_JS` and `WORKER_JS` bridges from `src-tauri/src/plugins/file_reader.rs`; it gives the plugin the same iframe sandbox and CSP. Focus controls and captured notifications belong to the outer test page, not the packaged plugin. Every server run creates a fresh temporary database. This checks browser integration, not native installation, host capture accuracy, sleep behavior or actual OS notification display.
-
-Current 0.17.0 results and the final automated-test count are recorded in [verification](verification.md). The [0.17.0 audit](audit-0170.md) records reproduced failures, source/test pointers and isolated performance measurements. No personal Hindsight database was accessed. The final 0.17.0 ZIP has not been installed in native Hindsight in this round; browser previews and VM notification-template checks do not establish native installation, OS notification delivery or long-running GPU performance.
-
-## 0.13.0 presentation changes
-
-`GardenCollection.achievementGroups` maps the existing twenty progress definitions onto thirteen display cards. Every tier retains its persistent ID, condition and date. Only presentation changes: core/store, achievement revision 2, counters, schema, permissions, geometry and visitor timing remain untouched. The right drawer lists all constituent tiers; grade styling is paired with text labels. The next unmet tier is shown even for an unusual incomplete award set.
-
-`GardenCollection.suggestName` combines valid category labels, or ten task presets, with the selected flower. Only an explicit `#recommend-name` button click writes the new-flower input. Current category names are resolved through the existing catalog, unavailable categories are skipped, and no persistence or planting command is issued. UTF-16 length matches the form/core limit; surrogate pairs are not cut in half.
-
-The main scene has one overflow wrapper with a negative 5.5%-of-width top margin; SVG, flowers, props, visitors and shadows move together. Miniature coordinates and geometry do not change. A wrapping toolbar places page navigation left and the motion toggle right. The motion description is visually hidden, exposed through the checkbox's `aria-describedby` and a tooltip.
-
-Preview-only controls can align a section and switch the harness into a pure-plugin screenshot view; F8 restores the controls. This changes only the surrounding test host, not the plugin's DOM/styles. It continues to use the same sandbox, strict CSP, actual bridges and disposable SQLite. These controls and fixtures do not ship. Screenshots are browser captures with simple browser-native clipping, without painted or reconstructed UI.
-
-
-## 0.14.0 presentation update
-
-The week index uses `GardenLayout.weekPage` with five chronological entries per page, independently of the twelve-miniature garden grouping. The motion checkbox is in the heading and the shared main-scene top trim is 9%. Badge colours use the twenty original persistent conditions in ten grouped cards; white cards fill pale yellow only when every tier is earned. IDs, earn dates, counters, schema 2, seven permissions and 64 MB are unchanged.
-
-`GardenAmbience.createThemeEffects` mounts nine decorative nodes once. `ui/theme-effects.css` provides rain, dusk and blossom details without new timers or per-frame JavaScript. The existing scene motion flag controls them, and miniatures stay static. Package the new stylesheet and the 0.14.0 feature notes. See [feature notes](features-0140.md) and [verification](verification.md).
-
-
-## 0.15.0 observed statistics
-
-`focusStats` is a bounded CAS-protected hot-state object, initialized at upgrade without historical backfill. Achievement revision 3 adds sixteen conditions to the original twenty. A persistent SQL guard rejects older writers that drop these records; close older runtimes and use a consistent pre-upgrade backup for rollback. Seven permissions, 64 MB and archive schema 2 remain. `ui/focus-status.js` explains the worker decision without observing activity itself; `ui/focus.css` styles its UI and statistics. `ui/pond.css` supplies shared clipped water motion; the existing theme layer has eleven fixed decorative nodes. Package these modules and [0.15 notes](features-0150.md). See [verification](verification.md) for current evidence and native limitations.
-
-## 0.16.0 hidden palettes and localization
-
-Achievement revision 4 adds sixteen permanent hidden-color conditions to the original 36, for 52 levels in 26 presentation cards. New counters use `hiddenCollection`; existing earned timestamps are preserved, and deleting an archived flower does not decrement hidden totals or discovered species. Ordinary historical blooms are not reinterpreted as hidden discoveries. The archive schema, seven permissions and 64 MB allowance are unchanged. Versions through 0.15.0 cannot safely read or write the new state; update with older pages/workers closed and keep a consistent pre-upgrade backup for rollback.
-
-The store supplies one `variantRoll` in `[0, 1)` when a new plant is committed, or when upgrading an older active plant without a ticket. A request keeps the same candidate through CAS retries, and a migration rereads a winning persisted candidate rather than rerolling it. UI-supplied ticket fields are not accepted as the random source. At bloom, the core saves `variant: "hidden"` for tickets below `0.05`, otherwise `"normal"`. Species and target duration do not alter that threshold. `variantOf` treats old mature records without a palette field as normal. Reveal happens at bloom; the actual draw is earlier and durable, not performed anew on each render or completion retry.
-
-The persistent `garden_require_variants_v1` trigger rejects a writer that removes an existing `hiddenCollection` object or changes the saved ticket while retaining the same active-plant ID. It permits the normal bloom/removal lifecycle and the store's internal archive-delta cleanup. Keep this protection alongside the earlier feature/statistics guards, rather than trying to make an older runtime write revision-4 state. Backup/restore is the supported rollback boundary.
-
-`ui/variants.js` builds a small SVG filter per hidden flower from the original garden sprite. A chroma mask selects petal colors, and a color matrix supplies the alternate tone; complementary composites retain the original foliage and source alpha. Sunflower uses an `R - G` mask plus a brightness gate to avoid recoloring green leaves and its dark center. These are code-defined palettes, not new AI-generated raster assets. All original 29 plant/scenery PNGs remain byte-for-byte unchanged. The icon is separately updated to a transparent green-line mark, 256 × 256 pixels and 5,448 bytes.
-
-`i18n.js` selects the primary environment language at startup: `zh*` becomes Simplified Chinese, `ja*` Japanese, and English or any unsupported language becomes English. `t` formats explicit interface keys; `message` is reserved for built-in core metadata, errors and notification templates. Initial document localization runs before personal state is rendered, and no observer translates later arbitrary text. Flower/plan names, task notes and Hindsight category labels remain verbatim. Stable IDs and stored metadata are not migrated into a different language. The worker imports the same offline module and resolves its own environment language.
-
-The rain theme adds six fixed, phase-offset carriers. Each 6.6-second cycle lands on safe lawn before its small splash appears; only a few rain lines are visible simultaneously. Dusk uses a slightly darker palette plus three local glows aligned with the existing illustrated lamps and the two existing ground-light patches. No scene-wide filter changes flower colors. The theme layer has twenty fixed nodes, with no added timer, animation-frame loop or external request. Pseudo-elements inherit the carrier's paused/running state; the existing motion flag, hidden-page behavior, reduced-motion settings and static miniature rules apply. Shared pond motion is retained in all four themes.
-
-Connected Chrome checks cover actual English/Japanese pages, French-to-English fallback, narrow layouts without horizontal overflow, and naturally running rain/lighting using isolated synthetic data. No personal Hindsight database was accessed. Browser page-language overrides do not override the background worker: it stayed in the local Chinese environment for this run. English/Japanese/fallback notification templates passed independent VM checks; neither those checks nor the English screenshot prove English notification delivery in Chrome or an OS banner. The final ZIP and OS bloom notification remain unverified in native Hindsight.
-
-`hidden-colors.jpg` is an explicitly arranged eight-normal/eight-hidden comparison, not a random-trial probability sample. `interface-en.jpg` records an actual one-minute growing-pot page in the simulated host; `interface-ja.jpg` records Japanese hidden achievements. Older planting, growing and guide images remain labeled examples of the earlier Chinese UI. Package the language/variant modules, current screenshots and [0.16.0 feature notes](features-0160.md) without including test harnesses or data.
-
-## 0.17.0 timing, snapshots and shared wind
-
-This release retains schema 2, achievement revision 4, seven permissions, 64 MB, geometry, all 29 source PNGs and the icon. It changes runtime handling and presentation, without rewriting saved flowers, hidden tickets or achievement dates. See [feature notes](features-0170.md) for the user-facing summary and [the audit](audit-0170.md) for reproduction details.
-
-`background.js` captures each `focus.changed` reception time as `observedAt`. The serialized job checks observation age, including negative age after a wall-clock reversal. `GardenCore.reduce` settles the prior foreground stretch at that reception time rather than the later write-completion time, and refuses observations older than a newer page action. Worker-scoped errors and recovery boot claims cannot overwrite another owner. `store.apply` retains the expected former owner across retries and lost acknowledgements; ignored stale actions do not consume a state version. First-boot commit/acknowledgement ambiguity has its own replacement-worker regression.
-
-`store.commit` checks hot and prospective archive revisions before incrementing past `Number.MAX_SAFE_INTEGER`; the last readable records remain intact when an operation is refused. Archive `clone` and `freezeTree` use iterative work lists, allowing old extra metadata nested 18,000 levels to be read without recursive stack failure. This is not unrestricted editing: `archiveJson` checks the single-record JSON depth against `ARCHIVE_JSON_DEPTH` (997), reserving three levels for the hot-state `_archive.upserts` wrapper within SQLite's 1,000-level parser limit. Over-depth rename/note edits report a friendly error before changing the row or revisions. Reading and deliberate deletion remain available; supported-depth edits preserve extra fields, including an own `__proto__` key.
-
-The page opts into `createStore(..., { readonlyArchive: true })`. An unchanged archive revision returns the same recursively frozen array; any archived rename, note, removal or bloom yields a new reference. Mutable copies remain the default store API. Hot-state changes do not invalidate the archive. `GardenLayout.createViewSelector()` is an opt-in closure for immutable arrays: it caches by reference, normalized mode/week/page, current local week and current timezone. It returns the same view on a hit without scanning the array. `createView` remains an uncached mutable/foreign-input API. Never infer unchanged contents from length or IDs, and never mutate a selected snapshot.
-
-`renderGarden` exits early for the same view. Otherwise its main-grid signature includes only the visible 25 flowers' IDs, names, species and variants, while the album signature uses IDs/species/variants for at most 300 preview flowers. The open flower drawer updates independently when notes or other metadata change. Unchanged focus statistics avoid DOM rebuilding. Invisible documents skip UI polls and request one on visibility restoration; growth still belongs to the worker. First archive loads/changes and first page/scope selections remain O(N), and the 52-condition achievement catalog remains bounded rather than being the present collection-size bottleneck.
-
-`GardenBreeze.createBreeze` alternates a random 3–10-second resting stage with a 4,500 ms gust, using at most one shared timeout at any instant. All normal/hidden flower wrappers inherit a common signed 1.2–2-degree angle. Alternating `a`/`b` animation names restart flowers and their separate `::before` coarse ground shadows together; the hidden marker stays in `::after`. Shadow translation is only ±3% of its ellipse width, with small scale changes. There is no per-flower timer, `requestAnimationFrame`, forced-layout restart, new image or dynamic projection model. Page changes clear the current gust and start one common wait; motion-off, invisibility, other tabs, compact view and reduced motion stop it. Miniatures do not match the animated selectors.
-
-The date lookup validates 1970–9999 and samples the chosen local date at 18:00, so January 1, 1970 also works in UTC+13/+14 before resolving its Monday. Generated empty-category-name placeholders are localized while actual category names remain verbatim. Regressions execute the actual render functions in a small VM tree and run date boundaries in UTC and Pacific/Tongatapu; they do not simulate browser paint. Tests and the optional synthetic SQLite benchmark are source-repository tools, not ZIP runtime files. The full final counts and browser checks belong in verification.
-
-## 0.18.0 artwork sizes, idle writes and copy
-
-See [feature notes](features-0180.md). Schema 2, achievement revision 4, seven permissions and 64 MB are unchanged; achievement IDs, names and thresholds are unchanged, while condition and description copy was shortened.
-
-### Runtime artwork sizes
-
-The original artwork stays byte-for-byte in `assets-source/`. `scripts/resize-assets.py` writes the runtime copies in `assets/`, each sized for its largest on-screen use at 3× device pixels: the 200 px pot strips, the 135 px flower drawer, the 790 px wide scene props, 87 px theme art, 78 × 104 px milestone badges, 28 px birds and 32 px butterflies. CSS and SVG address artwork by proportion or by source coordinates, so the resize changes resolution only. Resampling uses premultiplied alpha, so outlines gain no halo. The swing keeps its original pixels because its foot shadows are tested against exact atlas pixels. The unused legacy `assets/ambience/bird.png` is no longer packaged. After regenerating, run `npm test` and compare scenes in the preview.
-
-## 0.20.0 duration shortcuts and bloom reveal
-
-The planting form's duration buttons only write `#target-minutes` and dispatch an `input` event, so plan previews and validation follow the same path as typing. `syncMinutePresets` sets `aria-pressed` after typing, plan loads and form resets.
-
-`render()` compares `state.lastBloom.at` with the page's last seen value and with the `garden-bloom-seen` local preference. `bloomRevealDue` reveals every bloom an open page observes; on the first render it reveals only a bloom newer than the stored value, so a first visit or cleared storage never replays an old bloom. The stored value is a per-browser convenience, never collection data. `showBloom` reuses `gardenArtwork` (including hidden palettes); `showGardenFlower` selects the bloom week via `GardenLayout.localWeek`, advances garden pages until the flower is visible and opens its drawer. `ui/bloom.css` animates transform/opacity once; `data-motion` follows the ambience toggle and reduced motion.
-
-## 0.23.0 island and dark mode
-
-`island.js` builds the island content from the saved state and sends it from the worker. `GardenIsland.content` returns null without a pot or with `state.island === false`; otherwise a stage text and a timer closed, and the name, stage, status, four stage cells, timer, pause or resume button and goal open, all trimmed to Hindsight's display-width limits (wide characters count 2). The timer spans the target duration and ends at the projected bloom time; a pot that is not growing carries `pausedAt`. `createSync` compares a signature without the timer's clock and resends only when it changes or a running bloom time drifts by more than 3 s, so the island is not taken from other plugins every tick. Its calls run on their own promise chain with an 8 s timeout, outside the store queue, and a failure waits 30 s. `island.clicked` carries the button id the user saw: the worker settles a tick, then applies `pause` only if the saved state still differs.
-
-The colour scheme is `state.scheme` (`light` or `dark`, absent for System default), set by the `scheme` command; the island switch is `state.island`, saved only as `false`. `ui/scheme.js` runs in the head, reads the `garden-scheme` cache and sets `data-scheme` on the root before the first paint; `syncScheme` applies the saved choice on each render, which also re-reads the system scheme. `ui/dark.css` is generated by `scripts/dark-theme.py`: every colour in the light stylesheets is flipped in lightness with its hue and chroma kept, text never ending darker than 0.68 lightness unless it was light text on a dark fill. Blurred shadows stay as they are; rules for the scene, flowers, visitors, badges and theme previews, and theme palette variables, are restated unchanged so a dark interface rule cannot outrank them. A few hand-tuned rules sit at the end of the generator.
-
-## 0.22.0 contrast, glanceable status and language
-
-Text colours were darkened in HSL lightness only, keeping hue and saturation, until each reached 4.6:1 against `#eef3e4`, the darkest common text panel; colours lighter than 0.45 relative luminance (text on dark buttons) were left alone. Placeholders stay lighter on purpose. Explanatory sentences moved into `title` attributes on the element they describe, so every removed sentence keeps its catalogue entry. `ui/glance.css` holds the replacements: quarter ticks on `#progress` keyed by `data-stage`, `.rule-or` separators between rule chips, `penaltyChip` beside the full `penaltyText` tooltip, `syncPenaltyTimeline` driven by `input` events on the penalty options, `gardenArtwork` icons in the week review and hidden-collection pips.
-
-The language choice is `state.language` (`zh-CN`, `en` or `ja`), absent for System default, set by the `language` command. The worker translates bloom notes with `GardenI18n.create(state.language || navigator.language)`. The page localizes before the store answers, so `i18n.js` first reads the `garden-language` local cache. `syncLanguage` writes the saved choice to that cache on every render and reloads only when the cache changed and the resolved language differs from the page's; after the reload the cache matches, so it cannot loop, and without storage it never reloads.
-
-## 0.21.0 auto-replant and progress text
-
-`validatePlant` and `savedPlant` keep `autoReplant: true` only when set, so existing records stay byte-identical. `bloom()` archives the mature flower and, for an opted-in pot, creates the next active pot in the same reducer step: same species, target, rules and penalty, the same name, an empty task note and the ID `<previous id, first 100 chars>~<bloom time in base 36>`. `advance()` loops while growing so seconds past the target count toward the replanted pot; a target is at least a minute and a settled interval at most `MAX_GAP_MS`, so the loop runs at most twice. The reducer never draws randomness: `store.apply` gives a newly replanted pot its ticket through `withActiveRoll`, which keeps one candidate across CAS retries. The `replant` page command switches the flag on the growing pot only.
-
-`progressNext` rounds remaining time up to whole minutes (seconds in the last minute) and names the next quarter stage. The growth diagnosis is a `<details>` element that opens when growth stops and folds when it resumes; a manual toggle persists until the pot or its growing state changes. The planting notice is cleared on the first growing render.
+The packager lists what goes in the zip. It stops if a file in `ui/` or `assets/` is missing from the list.
