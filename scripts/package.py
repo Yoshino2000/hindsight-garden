@@ -102,8 +102,8 @@ def main():
     entry = {
         "id": manifest["id"], "name": manifest["name"], "author": "Yoshino2000",
         "description": {
-            "zh-CN": "选一个分类，用这个分类里的程序或网站时，花就长。开了的花种进院子，养得越久，院子里东西越多",
-            "en": "Choose a category and a flower grows while you use it. Finished flowers go into a yard that gains new things as the hours add up",
+            "zh-CN": "用看书、编程这类时间养花，开了就自动栽进像素院子，后面还会多出小屋和大树",
+            "en": "Grow flowers with reading or coding time. Blooms fill a pixel yard, and later a shed and a tree show up",
         },
         "repo": "Yoshino2000/hindsight-garden",
         "versions": [{
