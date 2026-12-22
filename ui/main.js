@@ -7,15 +7,11 @@
   I.localizeDocument(document);
   const C = GardenCore;
   const $ = (id) => document.getElementById(id);
-  const STAGES = [t("种子"), t("发芽"), t("长叶"), t("结花苞"), t("开花")];
+  const STAGES = [t("种子"), t("发芽"), t("长叶"), t("长花苞"), t("开花")];
   // Interface languages, each named in its own language. "auto" follows the system.
   const LANGUAGE_NAMES = { "zh-CN": "中文", en: "English", ja: "日本語" };
   let pendingScheme = false;
   // Petals that fall when a flower opens. Rare flowers use the colour in variants.js.
-  const BLOOM_PETALS = {
-    sunflower: "#f7b731", hydrangea: "#6f8fe0", tulip: "#e5484d", daisy: "#ffffff",
-    rose: "#d63a5a", lavender: "#9a6fd8", cosmos: "#f06fa8", lily: "#fff3e0",
-  };
   const PANELS = {
     plant: "panel-plant", pot: "panel-pot", rules: "rules-edit-panel",
     album: "panel-album", achievements: "panel-achievements", settings: "panel-settings",
@@ -59,7 +55,7 @@
   let weekSignature = "";
   let ambienceEnabled = true;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const narrow = window.matchMedia("(max-width: 999px)");
+  const narrow = window.matchMedia("(max-width: 999px), (max-aspect-ratio: 12499/10000)");
   const visitors = GardenAmbience.createVisitors(
     document.querySelector(".ambience-bird"), document.querySelector(".ambience-butterfly"),
   );
@@ -110,7 +106,7 @@
     for (const field of ["origin", "story", "meaning"])
       $("species-preview-" + field).textContent = guide[field];
     $("species-preview-sources").textContent =
-      t("资料：{0}", guide.sources.map((source) => source.label).join(t("、")));
+      t("来源：{0}", guide.sources.map((source) => source.label).join(t("、")));
     $("species-preview-sources").title = guide.sources.map((source) => source.url).join("\n");
   }
 
@@ -164,13 +160,17 @@
     closeAchievementDrawer(false);
     if (name !== "rules") closeFlowerActions();
     if (!openPanelName) panelOpener = opener;
+    const wasRules = openPanelName === "rules";
     openPanelName = name;
-    for (const [key, id] of Object.entries(PANELS)) $(id).hidden = key !== name;
+    for (const [key, id] of Object.entries(PANELS)) $(id).hidden = key !== name && !(name === "rules" && key === "pot");
+    $(PANELS.pot).inert = name === "rules";
     document.body.dataset.panel = name;
     for (const button of document.querySelectorAll("[data-open]"))
       button.setAttribute("aria-expanded", String(button.dataset.open === name));
     updateAmbience();
-    if (name) $(PANELS[name]).querySelector(".panel-head button")?.focus({ preventScroll: true });
+    if (name === "pot" && wasRules) $("edit-rules").focus({ preventScroll: true });
+    else if (name === "rules") $("edit-rules-list").querySelector("select")?.focus({ preventScroll: true });
+    else if (name) $(PANELS[name]).querySelector(".panel-head button")?.focus({ preventScroll: true });
     else if (panelOpener?.isConnected && !panelOpener.hidden) panelOpener.focus({ preventScroll: true });
     if (!name) panelOpener = null;
   }
@@ -193,7 +193,7 @@
     breeze.setRunning(enabled && running);
     $("garden-motion").checked = enabled;
     $("garden-motion").disabled = reducedMotion.matches;
-    $("garden-motion-hint").textContent = reducedMotion.matches ? t("系统设置里关了动画") : "";
+    $("garden-motion-hint").textContent = reducedMotion.matches ? t("系统设置里关掉了动画") : "";
   }
 
   function compact(enabled) {
@@ -216,15 +216,15 @@
       const name = item?.name || rule.label || rule.value;
       return item || !catalog.loaded ? name : t("{0}（已删除）", name);
     }
-    return rule.type === "app" && rule.exact ? t("{0}（名字完全一样）", rule.value) : rule.value;
+    return rule.type === "app" && rule.exact ? t("{0}（全名）", rule.value) : rule.value;
   }
 
   function catalogStatus() {
     const failed = Object.entries(catalogs).filter(([, value]) => value.error);
     const text = catalogRequest
-      ? t("正在读分类…")
+      ? t("正在加载分类…")
       : failed.length
-        ? t("分类没读全，可以先选程序或网站")
+        ? t("有些分类没加载出来，应用和网站还能选")
         : "";
     for (const id of ["catalog-status", "edit-catalog-status"])
       $(id).textContent = text;
@@ -235,7 +235,7 @@
   function readCatalog(method) {
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(
-        () => reject(new Error(t("读分类超时了，等会儿再刷新。"))),
+        () => reject(new Error(t("加载分类超时了，过会儿再试"))),
         8000,
       );
       Promise.resolve()
@@ -243,7 +243,7 @@
         .then(
           (items) => {
             clearTimeout(timeout);
-            if (!Array.isArray(items)) throw new Error(t("分类列表的格式不对。"));
+            if (!Array.isArray(items)) throw new Error(t("分类列表格式不对"));
             resolve(
               items.filter(
                 (item) =>
@@ -279,10 +279,10 @@
       catalog.items.length
         ? t("选一个")
         : catalogRequest
-          ? t("正在读…")
+          ? t("加载中…")
           : catalog.error
-            ? t("没读到分类，先选程序或网站")
-            : t("还没有分类，先选程序或网站"),
+            ? t("分类没加载出来，可以先选应用或网站")
+            : t("还没有分类，可以先选应用或网站"),
     );
     placeholder.value = "";
     const options = [
@@ -302,7 +302,7 @@
     if (selectedId && !catalog.items.some((item) => item.id === selectedId)) {
       const label = catalog.loaded
         ? t("{0}（已删除）", savedLabel)
-        : t("{0}（正在读）", savedLabel);
+        : t("{0}（加载中）", savedLabel);
       const missing = el("option", "", label);
       missing.value = selectedId;
       missing.dataset.label = savedLabel;
@@ -343,8 +343,8 @@
   }
 
   function penaltyText(penalty) {
-    if (!penalty?.enabled) return t("停着，不扣进度");
-    return t("切走超过 {0} 秒扣 {1}", penalty.graceSeconds, penalty.kind === "minutes" ? t("{0} 分钟", penalty.amount) : `${penalty.amount}%`);
+    if (!penalty?.enabled) return t("只暂停，不扣时间");
+    return t("切走 {0} 秒后扣 {1}", penalty.graceSeconds, penalty.kind === "minutes" ? t("{0} 分钟", penalty.amount) : `${penalty.amount}%`);
   }
 
   function idFor(prefix) {
@@ -371,7 +371,7 @@
     $("plan-update").disabled = !editable || busy;
     $("plan-delete").disabled = !editable || busy;
     $("plan-summary").textContent = plan
-      ? t("{0}，{1} 分钟\n{2}\n切走以后：{3}", species(plan.species).name, plan.targetMinutes, plan.rules.map(ruleText).join(t("、")), penaltyText(plan.penalty))
+      ? t("{0}，{1} 分钟\n{2}\n切走后：{3}", species(plan.species).name, plan.targetMinutes, plan.rules.map(ruleText).join(t("、")), penaltyText(plan.penalty))
       : "";
     $("plan-summary").hidden = !plan;
   }
@@ -385,7 +385,7 @@
       empty.value = "";
       const options = [empty];
       if (state.lastPlanting) {
-        const last = el("option", "", t("和上次一样"));
+        const last = el("option", "", t("跟上次一样"));
         last.value = "last";
         options.push(last);
       }
@@ -445,7 +445,7 @@
     const week = gardenView.weeks.find((item) => item.key === gardenWeek);
     $("week-review-title").textContent = gardenMode !== "week" || !week ? t("全部") : week.current ? t("本周") : weekRange(week);
     $("week-review-stats").replaceChildren(...statList([
-      [t("开了"), t("{0} 朵", review.count)], [t("品种"), t("{0} 种", review.speciesCount)],
+      ...(gardenMode === "week" ? [[t("已开花"), t("{0} 朵花", review.count)]] : []), [t("品种"), t("{0} 种", review.speciesCount)],
       [t("用时"), GardenCollection.totalTime(review.targetMs)],
     ]));
     // Follow the planting picker's order rather than the internal English IDs.
@@ -479,17 +479,17 @@
       return `${focusTime(item.current)} / ${focusTime(item.target)}`;
     if (item.metric === "focusCategories") return t("{0} / {1} 个分类", item.current, item.target);
     if (item.metric === "focusRatio") return `${item.current}%`;
-    if (["blooms", "hiddenBlooms"].includes(item.metric)) return t("{0} / {1} 朵", item.current, item.target);
-    if (["species", "hiddenSpecies"].includes(item.metric)) return t("{0} / {1} 种", item.current, item.target);
+    if (["blooms", "hiddenBlooms"].includes(item.metric)) return t("{0} / {1} 朵花", item.current, item.target);
+    if (["species", "hiddenSpecies"].includes(item.metric)) return t("{0} / {1} 种花", item.current, item.target);
     return `${item.current} / ${item.target}`;
   }
 
   function focusAchievementActual(item) {
     const summary = C.focusSummary(state);
-    if (item.metric === "focusStreak") return t("最长的一次 {0}", focusTime(summary.longestMs));
-    if (item.metric === "focusTotal") return t("一共 {0}", focusTime(summary.totalMs));
-    if (item.metric === "focusCategories") return t("有 {0} 个分类养够了 10 分钟", summary.qualifiedCategories);
-    return t("一共 {0}，排第 {1} 的分类占 {2}%", focusTime(summary.totalMs), item.displayTier.requiredCategories, Number(item.displayTier.actualSharePercent.toFixed(1)));
+    if (item.metric === "focusStreak") return t("目前最长：{0}", focusTime(summary.longestMs));
+    if (item.metric === "focusTotal") return t("共 {0}", focusTime(summary.totalMs));
+    if (item.metric === "focusCategories") return t("已有 {0} 个分类满 10 分钟", summary.qualifiedCategories);
+    return t("累计 {0}，用时排第 {1} 的分类占 {2}%", focusTime(summary.totalMs), item.displayTier.requiredCategories, Number(item.displayTier.actualSharePercent.toFixed(1)));
   }
 
   function renderFocusStatistics() {
@@ -497,9 +497,9 @@
     if (signature === focusSignature) return;
     focusSignature = signature;
     const summary = C.focusSummary(state);
-    $("focus-statistics-since").textContent = summary.startedAt === null ? "" : t("从{0}开始记", date(summary.startedAt));
+    $("focus-statistics-since").textContent = summary.startedAt === null ? "" : t("从{0}算起", date(summary.startedAt));
     $("focus-statistics-summary").replaceChildren(...statList([
-      [t("累计"), focusTime(summary.totalMs)], [t("最长一次"), focusTime(summary.longestMs)], [t("这一次"), focusTime(summary.streakMs)],
+      [t("累计"), focusTime(summary.totalMs)], [t("连续最长"), focusTime(summary.longestMs)], ...(summary.streakMs ? [[t("这盆花"), focusTime(summary.streakMs)]] : []),
     ]));
     const colors = ["#4f8fd9", "#e8b02e", "#d9584a", "#5e9c4f", "#9a63cf", "#e07aa5"];
     const categoryColors = new Map((state.focusStats?.categories || []).map((bucket, index) =>
@@ -520,7 +520,7 @@
       const row = el("li");
       const dot = el("span", "focus-category-dot");
       dot.style.backgroundColor = color(bucket);
-      row.append(dot, el("span", "focus-category-name", bucket.kind === "category" ? categoryNames.get(bucket.id) || t("未命名分类") : I.message(bucket.name)),
+      row.append(dot, el("span", "", bucket.kind === "category" ? categoryNames.get(bucket.id) || t("没起名的分类") : I.message(bucket.name)),
         el("span", "", focusTime(bucket.ms)));
       return row;
     });
@@ -542,7 +542,7 @@
         const found = hidden.includes(item.id);
         const pip = el("span");
         pip.setAttribute("role", "img");
-        pip.setAttribute("aria-label", found ? t(GardenVariants.PALETTES[item.id].name) : t("{0}，还没开出异色花", species(item.id).name));
+        pip.setAttribute("aria-label", found ? t(GardenVariants.PALETTES[item.id].name) : t("{0}还没开出过稀有色", species(item.id).name));
         pip.dataset.found = String(found);
         pip.title = found ? t(GardenVariants.PALETTES[item.id].name) : species(item.id).name;
         pip.append(gardenArtwork(item.id, found ? "hidden" : "normal"));
@@ -562,7 +562,7 @@
     for (const button of $("achievement-filters").children) {
       const filter = button.dataset.filter;
       button.setAttribute("aria-pressed", String(filter === achievementFilter));
-      const name = { all: t("全部"), blooms: t("数量"), species: t("品种"), focus: t("时间"), hidden: t("异色"), earned: t("拿到的") }[filter];
+      const name = { all: t("全部"), blooms: t("数量"), species: t("品种"), focus: t("时长"), hidden: t("稀有色"), earned: t("已拿到") }[filter];
       button.textContent = name;
     }
     $("achievement-empty").hidden = visible.length !== 0;
@@ -576,7 +576,7 @@
       card.setAttribute("aria-expanded", String(selectedAchievement === item.id));
       card.setAttribute("aria-controls", "achievement-drawer");
       const level = item.tiers.length > 1 ? item.levelName : "";
-      const status = item.complete ? t("拿到了") : achievementProgressText(item);
+      const status = item.complete ? t("已拿到") : achievementProgressText(item);
       card.setAttribute("aria-label", [item.name, level, status].filter(Boolean).join(t("，")));
       const text = el("span", "achievement-text");
       text.append(el("span", "achievement-name", item.name));
@@ -599,9 +599,8 @@
       button.setAttribute("aria-pressed", String(chosen.id === item.id));
       const art = el("span", "theme-art");
       art.setAttribute("aria-hidden", "true");
-      const milestone = C.ACHIEVEMENTS.find((entry) => entry.id === item.achievement);
       button.append(art, el("span", "", item.name));
-      if (!unlocked) button.append(el("small", "", t("{0}就能选", I.message(milestone.condition))));
+      if (!unlocked) button.append(el("small", "", item.need));
       button.addEventListener("click", () => {
         gardenTheme = item.id;
         try { localStorage.setItem("garden-theme", gardenTheme); } catch (_) { /* Presentation remains usable without local storage. */ }
@@ -650,10 +649,10 @@
     const opening = $("achievement-drawer").hidden;
     const title = el("h2", "", item.name);
     title.id = "achievement-detail-title";
-    const actual = item.metric === "blooms" ? t("一共 {0} 朵", state.collection.totalBlooms) :
-      item.metric === "species" ? t("一共 {0} 种", state.collection.species.length) :
-      item.metric === "hiddenBlooms" ? t("一共 {0} 朵", state.hiddenCollection?.totalBlooms || 0) :
-      item.metric === "hiddenSpecies" ? t("一共 {0} 种", state.hiddenCollection?.species.length || 0) :
+    const actual = item.metric === "blooms" ? t("共 {0} 朵花", state.collection.totalBlooms) :
+      item.metric === "species" ? t("共 {0} 种", state.collection.species.length) :
+      item.metric === "hiddenBlooms" ? t("共 {0} 朵花", state.hiddenCollection?.totalBlooms || 0) :
+      item.metric === "hiddenSpecies" ? t("共 {0} 种", state.hiddenCollection?.species.length || 0) :
       item.metric.startsWith("focus") ? focusAchievementActual(item) : "";
     const head = el("div", "achievement-head");
     const text = el("div");
@@ -669,28 +668,17 @@
       row.append(mark, el("span", "tier-name", tier.condition),
         el("span", "tier-status", tier.earned ? date(tier.earnedAt) : achievementProgressText(tier)));
       const rewards = GardenCollection.THEMES.filter((theme) => theme.achievement === tier.id).map((theme) => theme.name);
-      const notes = [item.tiers.length > 1 ? tier.levelName : "", rewards.length ? t("设置里能选「{0}」", rewards.join(t("」「"))) : ""].filter(Boolean);
+      const notes = [rewards.length ? t("可在设置里选「{0}」", rewards.join(t("」「"))) : ""].filter(Boolean);
       if (notes.length) row.append(el("small", "hint", notes.join(t("，"))));
       tiers.append(row);
     }
-    const footnote = item.metric.startsWith("hidden") ? t("每朵有 5% 的概率开出异色。") :
-      item.metric === "focusStreak" ? t("暂停、离开电脑、切走、改「什么时候长」或者开花，都会重新算。") : "";
+    const footnote = item.metric === "focusStreak" ? t("中途一停，连续时长就从头算。开花或改「计时范围」也会重算") : "";
     $("achievement-details").replaceChildren(head, tiers);
     if (footnote) $("achievement-details").append(el("p", "hint", footnote));
     for (const button of $("achievement-list").children)
       button.setAttribute("aria-expanded", String(button.dataset.achievement === item.id));
     $("achievement-drawer").hidden = false;
     if (opening) $("achievement-close").focus({ preventScroll: true });
-  }
-
-  function animateWeekChange() {
-    if (reducedMotion.matches || document.visibilityState !== "visible") return;
-    for (const id of ["garden-album-panel", "garden-grid"]) {
-      const node = $(id);
-      node.classList.remove("week-switching");
-      void node.offsetWidth;
-      node.classList.add("week-switching");
-    }
   }
 
   function renderCurrent() {
@@ -711,10 +699,11 @@
     const slot = $(plant ? "active-notification-slot" : "plant-notification-slot");
     if ($("notification-settings").parentElement !== slot) slot.append($("notification-settings"));
     $("notification-settings").hidden = false;
-    $("connection").textContent = fresh ? t("后台在运行") : t("后台没连上");
+    $("connection").textContent = fresh ? "" : t("后台没连上");
+    $("connection").hidden = fresh;
     $("connection").dataset.fresh = String(fresh);
     if (!plant) {
-      $("plant-form-hint").textContent = state.paused ? t("现在是暂停的。种下以后点「继续」才会长。") : "";
+      $("plant-form-hint").textContent = state.paused ? t("计时暂停了，种下后点「继续」才开始计时") : "";
       $("plant-form-hint").hidden = !state.paused;
       return;
     }
@@ -727,21 +716,21 @@
     $("pot-left").textContent = t("还差 {0}", remainingText(Math.max(0, plant.targetMs - plant.progressMs)));
     $("progress-fill").style.width = `${ratio}%`;
     $("progress").setAttribute("aria-valuenow", String(Math.round(ratio)));
-    $("progress-time").textContent = `${minutes(plant.progressMs)} / ${minutes(plant.targetMs)}`;
+    $("progress-time").textContent = plant.progressMs < 60000 ? `${minutes(plant.progressMs)} / ${minutes(plant.targetMs)}` : t("{0} 分钟", `${Math.floor(plant.progressMs / 60000)} / ${plant.targetMs / 60000}`);
     $("progress-next").textContent = progressNext(plant.progressMs, plant.targetMs);
     $("pause").textContent = state.paused ? t("继续") : t("暂停");
     $("pause").classList.toggle("primary", state.paused);
     $("growth-status").textContent = explanation.title;
     $("growth-status").dataset.status = explanation.code;
     $("growth-hint").textContent = explanation.summary;
-    $("growth-explanation-title").textContent = growing ? t("为什么在长") : t("为什么没长");
+    $("growth-explanation-title").textContent = growing ? t("为什么在长") : t("为什么没在长");
     $("growth-observation").replaceChildren(...explanation.observations.flatMap(([label, value]) =>
       [el("dt", "", label), el("dd", "", value)]));
     $("growth-advice").textContent = growing ? "" : explanation.advice;
     $("active-rules").textContent = plant.rules.map(ruleText).join(t("、"));
     $("penalty-summary").textContent = penaltyText(plant.penalty);
     $("active-task-note").textContent = plant.taskNote || "";
-    $("note-active").textContent = plant.taskNote ? t("改") : t("写");
+    $("note-active").textContent = plant.taskNote ? t("修改") : t("添加");
     $("planted-at").textContent = date(plant.createdAt);
   }
 
@@ -755,7 +744,7 @@
     if (!(left > 0)) return "";
     const stage = C.stage(progressMs, targetMs);
     const toNext = stage >= 3 ? left : Math.ceil(((stage + 1) * targetMs) / 4) - progressMs;
-    return t("再过 {0}{1}", remainingText(toNext), STAGES[Math.min(4, stage + 1)]);
+    return t("{0}后{1}", remainingText(toNext), STAGES[Math.min(4, stage + 1)]);
   }
 
   function renderGarden() {
@@ -773,7 +762,7 @@
     const weekIndex = gardenView.weeks.findIndex((week) => week.key === gardenWeek);
     const week = gardenView.weeks[weekIndex];
     const weekly = gardenMode === "week" && Boolean(week);
-    $("garden-collection-total").textContent = t("一共 {0} 朵", gardenView.total);
+    $("garden-collection-total").textContent = t("共 {0} 朵花", gardenView.total);
     $("garden-scene-title").textContent = !weekly ? t("全部") : week.current ? t("本周") : weekRange(week);
     // Weeks are listed newest first.
     $("garden-earlier").hidden = $("garden-later").hidden = !weekly;
@@ -781,7 +770,7 @@
     $("garden-later").disabled = !weekly || weekIndex === 0;
     renderWeekIndex();
     renderReview();
-    const summary = t("{0} 朵", layout.total);
+    const summary = t("{0} 朵花", layout.total);
     const hours = GardenCollection.longTime(gardenView.review.targetMs);
     $("garden-hours").textContent = layout.total > 0 ? hours : "";
     $("photo-hours").textContent = hours;
@@ -796,7 +785,7 @@
     if ($("garden-period-summary").textContent !== summary) $("garden-period-summary").textContent = summary;
     $("garden-period-summary").hidden = layout.total === 0;
     if ($("garden-album-context").textContent !== summary) $("garden-album-context").textContent = summary;
-    $("garden-empty").textContent = weekly && gardenView.total > 0 ? t("这一周没有开过花") : t("花开了会自动种到这里");
+    $("garden-empty").textContent = weekly && gardenView.total > 0 ? t("那周没有花开") : t("花开了就会种到这里");
     $("garden-empty").hidden = layout.total > 0;
     $("garden-pagination").hidden = layout.pageCount <= 1;
     $("garden-prev").disabled = layout.page === 0;
@@ -809,7 +798,7 @@
     $("garden-album-prev").disabled = gardenView.albumPage === 0;
     $("garden-album-next").disabled = gardenView.albumPage + 1 >= gardenView.albumPageCount;
     $("garden-album-range").textContent = `${gardenView.albumStart + 1}–${gardenView.albumStart + gardenView.gardens.length} / ${layout.pageCount}`;
-    $("garden-jump-control").hidden = layout.pageCount <= 1;
+    $("garden-jump-control").hidden = gardenView.albumPageCount <= 1;
     $("garden-jump").max = String(layout.pageCount);
     if (!$("garden-jump").matches(":focus")) $("garden-jump").value = String(layout.page + 1);
     renderAlbum(JSON.stringify({ plants: gardenView.gardens.map((garden) => garden.plots.map(({ plant }) => [plant.id, plant.species, plant.targetMs, C.variantOf(plant)])), mode: gardenMode, week: gardenWeek, start: gardenView.albumStart, grown }), grown);
@@ -857,7 +846,7 @@
   // What the yard has, and how many more hours the next thing takes.
   function renderYard(totalMs) {
     const next = GardenScene.next(totalMs);
-    const text = next ? t("再养 {0}就有{1}", GardenCollection.totalTime(Math.ceil(next.leftMs / 60000) * 60000), YARD_NAMES[next.id]) : t("都齐了");
+    const text = next ? t("再种 {0}就有{1}了", GardenCollection.totalTime(Math.ceil(next.leftMs / 60000) * 60000), YARD_NAMES[next.id]) : t("都齐了");
     if (text === yardSignature) return;
     yardSignature = text;
     $("yard-next").textContent = text;
@@ -879,7 +868,7 @@
     closeFlowerDrawer(false);
     document.body.toggleAttribute("data-photo", on);
     $("photo-exit").hidden = !on;
-    if (on) { notice(t("截完图点一下就回来")); $("photo-exit").focus({ preventScroll: true }); }
+    if (on) { notice(t("截完图，点一下画面返回")); $("photo-exit").focus({ preventScroll: true }); }
     else { notice(""); $("open-photo").focus({ preventScroll: true }); }
   }
 
@@ -912,7 +901,7 @@
       card.type = "button";
       card.dataset.gardenPage = String(garden.page);
       card.setAttribute("aria-pressed", String(garden.page === gardenPage));
-      card.setAttribute("aria-label", t("第 {0} 座，{1} 朵", garden.page + 1, garden.count));
+      card.setAttribute("aria-label", t("第 {0} 个院子，{1} 朵花", garden.page + 1, garden.count));
       const scene = el("div", "garden-scene garden-miniature");
       scene.setAttribute("aria-hidden", "true");
       const ground = el("div", "ground");
@@ -920,7 +909,7 @@
       scene.append(ground, ...items, el("div", "yard-prop"),
         ...garden.plots.map(({ plant, slot }) => flowerAt("span", plant, slot)));
       if (grown.includes("cat")) scene.append(yardItem("cat"));
-      card.append(scene, el("span", "garden-album-caption", t("{0} 朵", garden.count)));
+      card.append(scene, el("span", "garden-album-caption", t("{0} 朵花", garden.count)));
       card.addEventListener("click", () => {
         gardenPage = garden.page;
         changeGardenPage(0);
@@ -932,20 +921,21 @@
 
   function renderWeekIndex() {
     $("garden-week-browser").hidden = gardenMode !== "week";
+    for (const mode of ["week", "all"]) $(`garden-mode-${mode}`).setAttribute("aria-pressed", String(gardenMode === mode));
     const index = GardenLayout.weekPage(gardenView.weeks, gardenWeek);
     const { page, start, pageCount, weeks: visible } = index;
     const signature = JSON.stringify({ start, weeks: visible });
     if (signature !== weekSignature) {
       weekSignature = signature;
       const cards = visible.map((week) => {
-        const entry = el("li", "garden-week-entry");
+        const entry = el("li");
         entry.dataset.week = week.key;
         const button = el("button", "garden-week-card");
         button.type = "button";
         button.dataset.week = week.key;
         button.setAttribute("aria-controls", "garden-album-panel");
-        button.append(el("span", "week-card-title", week.current ? t("本周") : weekRange(week)),
-          el("span", "week-card-count", t("{0} 朵", week.count)));
+        button.append(el("span", "", week.current ? t("本周") : weekRange(week)),
+          el("span", "week-card-count", t("{0} 朵花", week.count)));
         button.addEventListener("click", () => changeGardenScope("week", week.key));
         entry.append(button);
         return entry;
@@ -1013,18 +1003,18 @@
     const artwork = el("div", "flower-detail-art");
     artwork.append(gardenArtwork(plant.species, C.variantOf(plant)));
     for (const [label, value] of [
-      [t("品种"), C.variantOf(plant) === "hidden" ? t("{0}（异色）", species(plant.species).name) : species(plant.species).name],
-      [t("用时"), minutes(plant.targetMs)],
-      [t("哪天种的"), date(plant.createdAt)],
-      [t("哪天开的"), date(plant.bloomAt)],
+      [t("品种"), C.variantOf(plant) === "hidden" ? t(GardenVariants.PALETTES[plant.species].name) : species(plant.species).name],
+      [t("用时"), GardenCollection.totalTime(plant.targetMs)],
+      [t("种下时间"), date(plant.createdAt)],
+      [t("开花时间"), date(plant.bloomAt)],
       ...(plant.taskNote ? [[t("备注"), plant.taskNote]] : []),
     ]) {
       metadata.append(el("dt", "", label), el("dd", "", value));
     }
     const actions = el("div", "buttons");
     for (const [id, label, action] of [
-      ["flower-rename", t("改名字"), openRename],
-      ["flower-note", plant.taskNote ? t("改备注") : t("写备注"), openNote],
+      ["flower-rename", t("改名"), openRename],
+      ["flower-note", plant.taskNote ? t("改备注") : t("加备注"), openNote],
       ["flower-remove", t("拔掉"), openDelete],
     ]) {
       const button = el("button", id === "flower-remove" ? "button danger-text" : "button", label);
@@ -1068,18 +1058,16 @@
   }
 
   function changeGardenScope(mode, week = gardenWeek) {
-    const previous = `${gardenMode}:${gardenWeek}`;
     gardenMode = mode;
     gardenWeek = week;
     gardenPage = 0;
     changeGardenPage(0);
-    if (previous !== `${gardenMode}:${gardenWeek}`) animateWeekChange();
   }
 
   function locateWeek() {
     const value = $("garden-week-date").value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      showError(new Error(t("先选一个日期。")), "date");
+      showError(new Error(t("先选个日期")), "date");
       return;
     }
     const [year, month, day] = value.split("-").map(Number);
@@ -1089,11 +1077,11 @@
     // in UTC+13/+14. This is only a calendar lookup, never an activity timestamp.
     selected.setHours(18, 0, 0, 0);
     if (!Number.isFinite(selected.getTime()) || selected.getFullYear() !== year || selected.getMonth() !== month - 1 || selected.getDate() !== day) {
-      showError(new Error(t("这个日期不对，重新选一个。")), "date");
+      showError(new Error(t("日历上没这一天，换个日期试试")), "date");
       return;
     }
     if (year < 1970) {
-      showError(new Error(t("最早只能选 1970 年 1 月 1 日。")), "date");
+      showError(new Error(t("最早只能选1970年1月1日")), "date");
       return;
     }
     if (errorSource === "date") { $("error").hidden = true; $("error").textContent = ""; errorSource = ""; }
@@ -1174,7 +1162,7 @@
         stored = raw === null ? null : Number(raw);
       } catch (_) { /* Without local memory, only blooms seen while the page is open are revealed. */ }
       const shown = bloomRevealDue(state.lastBloom, stored, firstRender) && showBloom(state.lastBloom.id);
-      if (!firstRender) notice(shown ? "" : t("花开了，已经种进花园"));
+      if (!firstRender) notice(shown ? "" : t("花开了，已经种进院子了"));
       seenBloom = state.lastBloom.at;
       try { localStorage.setItem("garden-bloom-seen", String(seenBloom)); } catch (_) { /* Optional. */ }
     }
@@ -1207,11 +1195,10 @@
     reveal.dataset.plantId = plant.id;
     reveal.dataset.variant = variant;
     reveal.dataset.motion = String(ambienceEnabled && !reducedMotion.matches);
-    reveal.style.setProperty("--bloom-petal", palette?.color || BLOOM_PETALS[species(plant.species).id]);
     if (reveal.hidden) bloomReturnFocus = document.activeElement;
     else { reveal.hidden = true; void reveal.offsetWidth; }
     reveal.hidden = false;
-    $("bloom-reveal-garden").focus({ preventScroll: true });
+    reveal.querySelector(".bloom-card").focus({ preventScroll: true });
     return true;
   }
 
@@ -1281,7 +1268,7 @@
     for (const [value, text] of [
       ["category", t("分类")],
       ["superCategory", t("大类")],
-      ["app", t("程序")],
+      ["app", t("应用")],
       ["website", t("网站")],
     ]) {
       const option = el("option", "", text);
@@ -1289,7 +1276,8 @@
       type.append(option);
     }
     type.value = seed?.type || "category";
-    const remove = el("button", "button plain remove-rule", t("删掉"));
+    const remove = el("button", "icon-button remove-rule");
+    remove.append($("achievement-close").firstElementChild.cloneNode(true));
     remove.type = "button";
     remove.setAttribute("aria-label", t("删掉第 {0} 条", number));
     remove.addEventListener("click", () => {
@@ -1303,7 +1291,7 @@
     const value = el("input", "rule-value");
     value.required = true;
     value.maxLength = 120;
-    value.placeholder = t("比如：Code");
+    value.placeholder = t("比如 Code");
     value.setAttribute("aria-label", t("第 {0} 条的内容", number));
     value.value = ["app", "website"].includes(seed?.type) ? seed.value : "";
     const category = el("select", "rule-category");
@@ -1324,9 +1312,9 @@
     const exactLabel = el("label", "rule-exact");
     const exact = el("input");
     exact.type = "checkbox";
-    exact.className = "rule-exact-input";
+    exact.className = "switch rule-exact-input";
     exact.checked = seed?.exact === true;
-    exactLabel.append(exact, t("名字要完全一样"));
+    exactLabel.append(t("只匹配全名"), exact);
     function changeType() {
       const grouped = ["category", "superCategory"].includes(type.value);
       category.hidden = !grouped;
@@ -1337,8 +1325,8 @@
       exact.disabled = type.value !== "app";
       value.placeholder =
         type.value === "website"
-          ? t("比如：example.com")
-          : t("比如：Code");
+          ? t("比如 example.com")
+          : t("比如 Code");
       value.setCustomValidity("");
       refreshRuleOptions(row);
     }
@@ -1390,7 +1378,7 @@
     }).map((rule) => categoryName(rule));
     input.value = GardenCollection.suggestName(plantSpecies.name, labels, input.value);
     input.setCustomValidity("");
-    $("name-recommendation").textContent = t("名字填好了，可以再改。");
+    $("name-recommendation").textContent = t("名字填好了，还能改");
   }
 
   function rawPlant() {
@@ -1447,21 +1435,28 @@
     closePanel();
   }
 
+  // To the middle, because the message covers the bottom of the page. A fieldset is :invalid too.
+  function focusInvalid(formId) {
+    const field = $(formId).querySelector(":is(input, select):invalid");
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center" });
+  }
+
   async function plant() {
     if (!$("plant-name-input").value.trim()) recommendName();
-    if (!$("plant-form").reportValidity()) return;
     const input = rawPlant();
     try {
       C.validatePlant(input);
       for (const rule of input.rules) {
         if (!["category", "superCategory"].includes(rule.type)) continue;
         const catalog = catalogs[rule.type];
-        if (!catalog.loaded || catalog.error) throw new Error(t("没读到分类。点「刷新分类」，或者选程序、网站。"));
+        if (!catalog.loaded || catalog.error) throw new Error(t("分类没加载出来。可以点「刷新分类」，也可以选应用或网站"));
         if (!catalog.items.some((item) => item.id === rule.value))
-          throw new Error(t("「{0}」这个分类已经删掉了，换一个再种。", rule.label || rule.value));
+          throw new Error(t("分类「{0}」已经删了，换个分类再种", rule.label || rule.value));
       }
     } catch (error) {
       showError(error);
+      focusInvalid("plant-form");
       return;
     }
     const id =
@@ -1469,7 +1464,7 @@
       `plant-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     await command({ type: "plant", id, plant: input }, () => {
       closePlant();
-      notice(t("种下了"));
+      notice(t("已种下"));
       plantedNotice = true;
     });
   }
@@ -1486,17 +1481,17 @@
   }
 
   async function saveRulesEdit() {
-    if (!$("rules-edit-form").reportValidity()) return;
     const rules = readRules("edit-rules-list");
     try {
       C.validateRules(rules);
     } catch (error) {
       showError(error);
+      focusInvalid("rules-edit-form");
       return;
     }
     await command({ type: "rules", id: editPlantId, rules }, () => {
       openPanel("pot");
-      notice(t("改好了"));
+      notice(t("已保存"));
     });
   }
 
@@ -1521,16 +1516,16 @@
         notice(t("名字改好了"));
       },
     );
-    if (saved && !$("flower-drawer").hidden)
-      $("flower-rename")?.focus({ preventScroll: true });
+    if (saved) $($("flower-drawer").hidden ? "rename-active" : "flower-rename")?.focus({ preventScroll: true });
   }
 
   function openDelete(plant) {
     closeFlowerActions();
     placeFlowerActions(!$("flower-drawer").hidden && selectedFlower === plant.id);
     deleteId = plant.id;
+    $("delete-title").textContent = plant.id === state.active?.id ? t("拔掉这盆花？") : t("拔掉这朵花？");
     $("delete-message").textContent =
-      t("「{0}」和它的记录会一起删掉，找不回来。", plant.name);
+      t("拔掉后，「{0}」和它的记录就都找不回来了", plant.name);
     $("delete-panel").hidden = false;
     $("rename-panel").hidden = true;
     $("delete-cancel").focus();
@@ -1580,7 +1575,11 @@
         !$("achievement-drawer").hidden || !$("bloom-reveal").hidden) return;
     event.preventDefault();
     if (openPanelName === "rules") openPanel("pot");
-    else if ([...$("flower-action-home").children].some((panel) => !panel.hidden)) closeFlowerActions();
+    else if ([...$("flower-action-home").children].some((panel) => !panel.hidden)) {
+      const back = !$("note-panel").hidden ? "note-active" : !$("rename-panel").hidden ? "rename-active" : "delete-active";
+      closeFlowerActions();
+      $(back).focus({ preventScroll: true });
+    }
     else closePanel();
   });
   narrow.addEventListener("change", updateAmbience);
@@ -1683,8 +1682,8 @@
   });
   $("plan-save").addEventListener("click", () => savePlan());
   $("plan-update").addEventListener("click", () => savePlan(true));
-  $("plan-delete").addEventListener("click", () => { $("plan-delete-confirm").hidden = false; });
-  $("plan-delete-no").addEventListener("click", () => { $("plan-delete-confirm").hidden = true; });
+  $("plan-delete").addEventListener("click", () => { $("plan-delete-confirm").hidden = false; $("plan-delete-no").focus(); });
+  $("plan-delete-no").addEventListener("click", () => { $("plan-delete-confirm").hidden = true; $("plan-delete").focus(); });
   $("plan-delete-yes").addEventListener("click", async () => {
     const plan = selectedPlan();
     if (!plan?.id) return;
@@ -1697,9 +1696,6 @@
   $("garden-week-locate").addEventListener("click", locateWeek);
   $("garden-week-date").addEventListener("keydown", (event) => {
     if (event.key === "Enter") { event.preventDefault(); locateWeek(); }
-  });
-  for (const id of ["garden-album-panel", "garden-grid"]) $(id).addEventListener("animationend", (event) => {
-    if (event.target === $(id) && event.animationName === "week-panel-in") $(id).classList.remove("week-switching");
   });
   $("note-active").addEventListener("click", () => state?.active && openNote(state.active));
   $("note-save").addEventListener("click", saveNote);
@@ -1716,7 +1712,7 @@
     addRule("edit-rules-list"),
   );
   $("save-rules-edit").addEventListener("click", saveRulesEdit);
-  $("cancel-rules-edit").addEventListener("click", () => openPanel("pot"));
+  for (const id of ["cancel-rules-edit", "leave-rules-edit"]) $(id).addEventListener("click", () => openPanel("pot"));
   for (const id of ["refresh-catalogs", "refresh-edit-catalogs"]) {
     $(id).addEventListener("click", refreshCatalogs);
   }
@@ -1833,17 +1829,17 @@
   });
   $("rename-cancel").addEventListener("click", () => {
     $("rename-panel").hidden = true;
-    if (!$("flower-drawer").hidden) $("flower-rename")?.focus({ preventScroll: true });
+    $($("flower-drawer").hidden ? "rename-active" : "flower-rename")?.focus({ preventScroll: true });
   });
   $("delete-cancel").addEventListener("click", () => {
     $("delete-panel").hidden = true;
-    if (!$("flower-drawer").hidden) $("flower-remove")?.focus({ preventScroll: true });
+    $($("flower-drawer").hidden ? "delete-active" : "flower-remove")?.focus({ preventScroll: true });
   });
   $("delete-confirm").addEventListener("click", async () => {
     const fromDrawer = !$("flower-drawer").hidden;
     const removed = await command({ type: "delete", id: deleteId }, () => {
       $("delete-panel").hidden = true;
-      notice(t("拔掉了"));
+      notice(t("已拔掉"));
     });
     if (removed && fromDrawer) $("open-album").focus({ preventScroll: true });
   });

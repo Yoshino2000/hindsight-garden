@@ -37,7 +37,7 @@ test("stale and clock-reversed observations never display stale activity as curr
     const result = explain(state(), now);
     assert.equal(result.code, "stale");
     assert.equal(result.fresh, false);
-    assert.deepEqual(result.observations, [["现在", "还没收到"]]);
+    assert.deepEqual(result.observations, [["当前", "还没收到"]]);
   }
 });
 
@@ -60,17 +60,17 @@ test("deleted-category explanations keep an enabled interruption penalty visible
   source.active.penalty.enabled = true;
   source.interruption = { applied: false };
   const catalogs = { category: [] };
-  assert.match(explain(source, 2000, { catalogs }).advice, /切走太久会扣进度/);
+  assert.match(explain(source, 2000, { catalogs }).advice, /切走太久会扣时间/);
   source.interruption.applied = true;
-  assert.match(explain(source, 2000, { catalogs }).advice, /已经扣过了/);
+  assert.match(explain(source, 2000, { catalogs }).advice, /已经扣过时间了/);
 });
 
 test("domain-unavailable explanation keeps OR matching and interruption wording intact", () => {
   const base = state({ active: { rules: [{ type: "website", value: "example.com" }], penalty: { enabled: true } },
     focus: { app: "Chrome" }, interruption: { applied: false } });
-  assert.match(explain(base, 2000).advice, /切走太久会扣进度/);
+  assert.match(explain(base, 2000).advice, /切走太久会扣时间/);
   base.interruption.applied = true;
-  assert.match(explain(base, 2000).advice, /已经扣过了/);
+  assert.match(explain(base, 2000).advice, /已经扣过时间了/);
   base.active.rules.push({ type: "app", value: "chrome" });
   assert.equal(explain(base, 2000).code, "growing");
 });

@@ -163,7 +163,7 @@ test("planting plans retain stable rules and explicit penalty settings without r
   assert.equal(state.plans[0].targetMinutes, 30);
   state = change(state, { type: "deletePlan", id: "plan-reading" });
   assert.deepEqual(state.plans, []);
-  assert.throws(() => change(state, { type: "deletePlan", id: "plan-reading" }), /已经删掉/);
+  assert.throws(() => change(state, { type: "deletePlan", id: "plan-reading" }), /已经删了/);
 });
 
 test("plan limits permit updating the twentieth slot and reject invalid or duplicated saved settings", () => {
@@ -177,7 +177,7 @@ test("plan limits permit updating the twentieth slot and reject invalid or dupli
     { name: " " }, { id: "" }, { plant: settings({ targetMinutes: 0 }) },
     { plant: settings({ rules: [] }) },
   ]) assert.throws(() => change(state, { type: "savePlan", id: "p0", name: "方案", plant: settings(), ...override }));
-  assert.throws(() => core.normalizeState({ ...state, plans: [state.plans[0], state.plans[0]] }), /编号一样/);
+  assert.throws(() => core.normalizeState({ ...state, plans: [state.plans[0], state.plans[0]] }), /编号重复/);
 });
 
 test("the last planting settings survive blooming and never retain the previous name or task memory", () => {
@@ -217,7 +217,7 @@ test("a flower keeps its task through bloom, while private notes are excluded fr
   assert.equal(state.garden[0].taskNote, "事后回看");
   state = change(state, { type: "note", id: "new-flower", note: "" }, 60000);
   assert.equal(state.garden[0].taskNote, "");
-  assert.throws(() => change(state, { type: "note", id: "missing", note: "x" }), /不在了/);
+  assert.throws(() => change(state, { type: "note", id: "missing", note: "x" }), /找不到这朵花了/);
 });
 
 test("achievement baselines are verified now, not backdated, and deletion never revokes earned facts", () => {

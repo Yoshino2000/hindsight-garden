@@ -50,9 +50,9 @@ test("fifty-two persistent achievements become twenty-six display cards without 
   assert.equal(quantity.current, 0);
   assert.equal(quantity.target, 1);
   assert.deepEqual(quantity.tiers.map((item) => [item.target, item.metal, item.levelName]),
-    [[1, "white", "白牌 1/2"], [5, "white", "白牌 2/2"], [10, "blue", "蓝牌 1/2"],
-      [25, "blue", "蓝牌 2/2"], [50, "purple", "紫牌 1/2"], [100, "purple", "紫牌 2/2"],
-      [250, "gold", "金牌 1/2"], [500, "gold", "金牌 2/2"], [1000, "rainbow", "彩牌"]]);
+    [[1, "white", "白色 1/2"], [5, "white", "白色 2/2"], [10, "blue", "蓝色 1/2"],
+      [25, "blue", "蓝色 2/2"], [50, "purple", "紫色 1/2"], [100, "purple", "紫色 2/2"],
+      [250, "gold", "金色 1/2"], [500, "gold", "金色 2/2"], [1000, "rainbow", "彩虹色"]]);
 });
 
 test("one nine-tier card reaches all five badge colors and always targets its next unmet milestone", () => {
@@ -203,12 +203,12 @@ test("name suggestions provide ten task presets only when no category is availab
   assert.equal(new Set(choices).size, 10);
   assert.equal(choices[0], "读论文的向日葵");
   assert.equal(choices[9], "看书的向日葵");
-  assert.equal(C.suggestName("向日葵", [" ", ""], "读论文的向日葵", () => 0), "写稿子的向日葵");
+  assert.equal(C.suggestName("向日葵", [" ", ""], "读论文的向日葵", () => 0), "写作的向日葵");
   assert.equal(C.suggestName("向日葵", ["游戏"], "", () => 0), "游戏的向日葵");
 });
 
 test("name suggestions preserve normal flower names and respect the forty UTF-16-unit validation limit", () => {
-  const longTask = "写".repeat(100);
+  const longTask = "添加".repeat(100);
   const name = C.suggestName("薰衣草", [longTask], "", () => 0);
   assert.equal(name.length, 40);
   assert.ok(name.endsWith("的薰衣草"));
@@ -223,7 +223,7 @@ test("name suggestions preserve normal flower names and respect the forty UTF-16
 });
 
 test("empty flower names and boundary random samples still return a usable suggestion", () => {
-  assert.equal(C.suggestName("", [], "", () => 0), "读论文的小花");
+  assert.equal(C.suggestName("", [], "", () => 0), "读论文的花");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => 1), "写作的绣球");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => -1), "阅读的绣球");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => NaN), "阅读的绣球");

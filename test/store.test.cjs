@@ -328,7 +328,7 @@ test("one failed bloom archive cannot commit a completed hot state or return a d
   for (let now = 10000; now <= 50000; now += 10000) await store.apply({ type: "tick", sessionId: "worker" }, now);
   const saved = host.db.prepare("SELECT value FROM garden_store WHERE key = 'state'").get().value;
   host.db.exec("CREATE TRIGGER abort_bloom BEFORE INSERT ON garden_plants BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
-  await assert.rejects(store.apply({ type: "tick", sessionId: "worker" }, 60000), /插件的存储空间满了，这次没存上，原来的记录还在。/);
+  await assert.rejects(store.apply({ type: "tick", sessionId: "worker" }, 60000), /插件存储空间满了，这次没存上，之前的记录都还在/);
   assert.equal(host.db.prepare("SELECT value FROM garden_store WHERE key = 'state'").get().value, saved);
   assert.equal(host.db.prepare("SELECT COUNT(*) AS n FROM garden_plants").get().n, 25);
   const retained = await store.load();
@@ -356,7 +356,7 @@ test("SQLITE_FULL error codes receive the quota message without erasing existing
     }
   };
   await assert.rejects(store.apply({ type: "rename", id: "flower-000001", name: "未保存" }, 100),
-    /插件的存储空间满了，这次没存上，原来的记录还在。/);
+    /插件存储空间满了，这次没存上，之前的记录都还在/);
   host.intercept = null;
   const retained = await store.load();
   assert.equal(retained.garden.length, 3);
@@ -413,7 +413,7 @@ test("rename and delete edit only the chosen archived flower and invalidate othe
   complete = await first.load();
   assert.equal(complete.garden.length, 999);
   assert.ok(!complete.garden.some(({ id }) => id === "flower-000005"));
-  await assert.rejects(second.apply({ type: "plant", id: "flower-000006", plant: plant() }, 100), /重复/);
+  await assert.rejects(second.apply({ type: "plant", id: "flower-000006", plant: plant() }, 100), /编号被占用了/);
 });
 
 test("archive paging closes its revision snapshot and retries after an interleaved edit", async (t) => {
@@ -641,7 +641,7 @@ test("extremely deep old metadata stays readable and deletable while edits fail 
   await store.apply({ type: "delete", id: "flower-000000" }, 0);
   assert.equal((await store.load()).garden.length, 0);
   assert.equal(errors.length, 2);
-  for (const error of errors) assert.match(error.message, /记录太复杂/);
+  for (const error of errors) assert.match(error.message, /旧版记录/);
 });
 
 test("archive edit depth accounts for the hot delta wrapper and keeps every supported nested field", async (t) => {
@@ -667,7 +667,7 @@ test("archive edit depth accounts for the hot delta wrapper and keeps every supp
       assert.equal(updated.taskNote, "保留全部嵌套字段");
     } else {
       const before = host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get();
-      await assert.rejects(store.apply({ type: "rename", id: flower.id, name: "不支持的深度" }, 0), /记录太复杂/);
+      await assert.rejects(store.apply({ type: "rename", id: flower.id, name: "不支持的深度" }, 0), /旧版记录/);
       assert.equal(host.db.prepare("SELECT value FROM garden_plants WHERE id = ?").get(flower.id).value, record);
       assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
     }

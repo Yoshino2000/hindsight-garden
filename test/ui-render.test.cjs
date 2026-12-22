@@ -106,7 +106,7 @@ function renderFixture(count = 30) {
       assert.equal(selector, ".yard-item"); return yard;
     } },
     renderYard(totalMs) { counters.yardMs = totalMs; },
-    renderReview() {}, renderWeekIndex() {}, animateWeekChange() {},
+    renderReview() {}, renderWeekIndex() {},
     closeAchievementDrawer() {},
     saveGardenView() { counters.savedView++; },
     breeze: { refresh() { counters.breeze++; } },
@@ -278,10 +278,10 @@ for (const timezone of ["UTC", "Pacific/Tongatapu"]) {
       assert.deepEqual(locate("9999-12-31"), { mode: "week", week: "9999-12-27" });
       const rejected = locate("1969-12-31");
       assert.equal(rejected.week, undefined, "An unsupported day must not silently select this week");
-      assert.equal(rejected.error, I.t("最早只能选 1970 年 1 月 1 日。"));
+      assert.equal(rejected.error, I.t("最早只能选1970年1月1日"));
       assert.ok(!/[\\u3400-\\u9fff]/.test(rejected.error), "The explicit English error is localized");
       assert.equal(locate("2026-02-30").week, undefined);
-      assert.equal(locate("2026-02-30").error, I.t("这个日期不对，重新选一个。"));
+      assert.equal(locate("2026-02-30").error, I.t("日历上没这一天，换个日期试试"));
     `;
     const result = spawnSync(process.execPath, ["-e", source], {
       env: { ...process.env, TZ: timezone }, encoding: "utf8", timeout: 10000,
@@ -336,17 +336,17 @@ test("duration shortcuts mark only the button that matches the typed minutes", (
 });
 
 test("the active pot shows whole minutes left and the next quarter stage", () => {
-  const scope = { C: core, t: i18n.create("zh-CN").t, STAGES: ["种子", "发芽", "长叶", "结花苞", "开花"] };
+  const scope = { C: core, t: i18n.create("zh-CN").t, STAGES: ["种子", "发芽", "长叶", "长花苞", "开花"] };
   vm.createContext(scope);
   vm.runInContext(productionFunction("remainingText") + "\n" + productionFunction("progressNext"), scope);
   const run = (name, progress, target) => vm.runInContext(`${name}(${progress}, ${target})`, scope);
-  assert.equal(run("progressNext", 24000, 3600000), "再过 15 分钟发芽");
-  assert.equal(run("progressNext", 900000, 3600000), "再过 15 分钟长叶");
-  assert.equal(run("progressNext", 2700000, 3600000), "再过 15 分钟开花");
+  assert.equal(run("progressNext", 24000, 3600000), "15 分钟后发芽");
+  assert.equal(run("progressNext", 900000, 3600000), "15 分钟后长叶");
+  assert.equal(run("progressNext", 2700000, 3600000), "15 分钟后开花");
   assert.equal(run("progressNext", 3600000, 3600000), "");
   assert.equal(run("remainingText", 900000), "15 分钟");
   assert.equal(run("remainingText", 500), "1 秒");
-  assert.equal(i18n.create("en").t("再过 {0}{1}", "15 min", "Sprout"), "Sprout in 15 min");
+  assert.equal(i18n.create("en").t("{0}后{1}", "15 min", "Sprout"), "Sprout in 15 min");
 });
 
 test("the yard shows only what the hours have earned", () => {

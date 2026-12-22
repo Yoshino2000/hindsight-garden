@@ -257,7 +257,7 @@ test("invalid statistic schemas, duplicate identities and inconsistent sums stop
   ]) {
     const attempted = { ...state, focusStats: { ...state.focusStats, ...delta } };
     const before = JSON.stringify(attempted);
-    assert.throws(() => core.normalizeState(attempted), /养花时间/);
+    assert.throws(() => core.normalizeState(attempted), /种花时长/);
     assert.equal(JSON.stringify(attempted), before);
   }
 });

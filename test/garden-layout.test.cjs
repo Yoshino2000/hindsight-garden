@@ -8,7 +8,7 @@ const { spawnSync } = require("node:child_process");
 function flowers(count) {
   return Array.from({ length: count }, (_, index) => ({
     id: `plant-${String(index).padStart(3, "0")}`,
-    name: "小花" + index,
+    name: "花" + index,
     createdAt: index * 1000,
     species: "daisy",
   }));
@@ -377,7 +377,7 @@ test("view deduplicates globally without truncating flowers or mutating the sour
   assert.equal(view.gardens.length, 9);
   assert.equal(view.weeks.length, 1);
   assert.equal(view.weeks[0].count, 205);
-  assert.equal(view.gardens[0].plots[0].plant.name, "小花0");
+  assert.equal(view.gardens[0].plots[0].plant.name, "花0");
   assert.deepEqual(plants, snapshot);
 });
 

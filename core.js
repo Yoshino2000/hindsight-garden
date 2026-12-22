@@ -26,48 +26,48 @@
       ["twenty-five-blooms", 25, 3], ["fifty-blooms", 50, 3], ["two-hundred-fifty-blooms", 250, 3],
       ["five-hundred-blooms", 500, 3], ["thousand-blooms", 1000, 3],
     ].map(([id, target, badge]) => ({
-      id, name: `${target} 朵花`, metric: "blooms", target, badge, condition: `一共开 ${target} 朵花`,
+      id, name: `${target} 朵花`, metric: "blooms", target, badge, condition: `种出 ${target} 朵花`,
     })),
     ...[["two-species", 2], ["four-species", 4], ["all-species", 8]].map(([id, target]) => ({
-      id, name: `${target} 种花`, metric: "species", target, badge: 2, condition: `开过 ${target} 种花`,
+      id, name: `${target} 种花`, metric: "species", target, badge: 2, condition: `种出 ${target} 种花`,
     })),
     ...SPECIES.map((item) => ({
       id: "first-" + item.id, name: `第一朵${item.name}`, metric: "speciesBloom",
-      species: item.id, target: 1, badge: null, condition: `开一朵${item.name}`,
+      species: item.id, target: 1, badge: null, condition: `种出一朵${item.name}`,
     })),
     ...[5, 15, 25, 45, 60].map((minutes) => ({
       id: `streak-${minutes}m`, name: `连续 ${minutes} 分钟`, metric: "focusStreak",
-      target: minutes * 60000, badge: 4, sinceStats: true, condition: `中间不停，养满 ${minutes} 分钟`,
+      target: minutes * 60000, badge: 4, sinceStats: true, condition: `中途不停，连续长 ${minutes} 分钟`,
     })),
     ...[1, 5, 10, 25, 50].map((hours) => ({
-      id: `focus-${hours}h`, name: `一共 ${hours} 小时`, metric: "focusTotal",
-      target: hours * 3600000, badge: 5, sinceStats: true, condition: `加起来养满 ${hours} 小时`,
+      id: `focus-${hours}h`, name: `累计 ${hours} 小时`, metric: "focusTotal",
+      target: hours * 3600000, badge: 5, sinceStats: true, condition: `累计长满 ${hours} 小时`,
     })),
     ...[2, 3, 5].map((count) => ({
       id: `categories-${count}x10m`, name: `${count} 个分类`, metric: "focusCategories",
       target: count, minCategoryMs: CATEGORY_GOAL_MS, badge: 6, sinceStats: true,
-      condition: `在 ${count} 个分类里各养 10 分钟`,
+      condition: `在 ${count} 个分类里各长满 10 分钟`,
     })),
     ...[
-      { id: "ratio-single-80", name: "主要用一个分类", minTotalMs: 3600000, requiredCategories: 1, sharePercent: 80 },
-      { id: "ratio-dual-25", name: "两个分类平均用", minTotalMs: 3600000, requiredCategories: 2, sharePercent: 25 },
-      { id: "ratio-triple-15", name: "三个分类平均用", minTotalMs: 7200000, requiredCategories: 3, sharePercent: 15 },
+      { id: "ratio-single-80", name: "主要在一个分类", minTotalMs: 3600000, requiredCategories: 1, sharePercent: 80 },
+      { id: "ratio-dual-25", name: "分散在两个分类", minTotalMs: 3600000, requiredCategories: 2, sharePercent: 25 },
+      { id: "ratio-triple-15", name: "分散在三个分类", minTotalMs: 7200000, requiredCategories: 3, sharePercent: 15 },
     ].map((item) => ({
       ...item, metric: "focusRatio", target: 100, badge: 6, sinceStats: true,
-      condition: `至少养 ${item.minTotalMs / 3600000} 小时，有 ${item.requiredCategories} 个分类各占 ${item.sharePercent}% 以上`,
+      condition: `累计满 ${item.minTotalMs / 3600000} 小时，有 ${item.requiredCategories} 个分类各占 ${item.sharePercent}% 以上`,
     })),
     ...[1, 5, 10, 25, 50].map((count) => ({
-      id: count === 1 ? "hidden-first" : `hidden-${count}`, name: `${count} 朵异色花`, metric: "hiddenBlooms",
-      target: count, badge: 7, variant: "hidden", sinceHidden: true, condition: `一共开 ${count} 朵异色花`,
+      id: count === 1 ? "hidden-first" : `hidden-${count}`, name: `${count} 朵稀有色的花`, metric: "hiddenBlooms",
+      target: count, badge: 7, variant: "hidden", sinceHidden: true, condition: `种出 ${count} 朵稀有色的花`,
     })),
     ...[2, 4, 8].map((count) => ({
-      id: `hidden-species-${count}`, name: `${count} 种异色花`, metric: "hiddenSpecies",
-      target: count, badge: 7, variant: "hidden", sinceHidden: true, condition: `开过 ${count} 种异色花`,
+      id: `hidden-species-${count}`, name: `${count} 种花开出稀有色`, metric: "hiddenSpecies",
+      target: count, badge: 7, variant: "hidden", sinceHidden: true, condition: `让 ${count} 种花开出稀有色`,
     })),
     ...SPECIES.map((item) => ({
-      id: `hidden-${item.id}-first`, name: `异色${item.name}`, metric: "hiddenSpeciesBloom",
+      id: `hidden-${item.id}-first`, name: `稀有色${item.name}`, metric: "hiddenSpeciesBloom",
       species: item.id, target: 1, badge: null, variant: "hidden", sinceHidden: true,
-      condition: `开一朵异色${item.name}`,
+      condition: `种出一朵稀有色${item.name}`,
     })),
   ];
 
@@ -82,33 +82,33 @@
   function nameOf(value) {
     const name = typeof value === "string" ? value.trim() : "";
     if (!name || name.length > 40)
-      throw new Error("名字要 1～40 个字。");
+      throw new Error("名字要填 1 到 40 个字");
     return name;
   }
 
   function taskNoteOf(value) {
     if (value === undefined) return "";
     if (typeof value !== "string" || value.length > 280)
-      throw new Error("备注最多 280 个字。");
+      throw new Error("备注最多 280 个字");
     return value.trim();
   }
 
   function normalizeHost(value) {
     const text = typeof value === "string" ? value.trim() : "";
     if (!text || text.length > 2048)
-      throw new Error("这个网址认不出来，写成 example.com 这样。");
+      throw new Error("没认出这个网址，照 example.com 这样填");
     let url;
     try {
       url = new URL(text.includes("://") ? text : "https://" + text);
     } catch (_) {
-      throw new Error("这个网址认不出来，写成 example.com 这样。");
+      throw new Error("没认出这个网址，照 example.com 这样填");
     }
     if (
       !["http:", "https:"].includes(url.protocol) ||
       url.username ||
       url.password
     ) {
-      throw new Error("只能填 http 或 https 的网址。");
+      throw new Error("网址只支持 http 和 https");
     }
     const host = url.hostname
       .toLowerCase()
@@ -122,7 +122,7 @@
         (label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label),
       )
     ) {
-      throw new Error("网址不对，或者超过了 120 个字。");
+      throw new Error("网址不对，或超过了 120 个字符");
     }
     return host;
   }
@@ -138,23 +138,23 @@
 
   function validateRules(value) {
     if (!Array.isArray(value) || value.length < 1 || value.length > 20) {
-      throw new Error("「什么时候长」要写 1～20 条。");
+      throw new Error("「计时范围」要填 1 到 20 条");
     }
     return value.map((rule) => {
       if (
         !rule ||
         !["app", "website", "category", "superCategory"].includes(rule.type)
       ) {
-        throw new Error("有一条的类型不对。");
+        throw new Error("「计时范围」里有一条选的类型不对");
       }
       if (rule.type === "category" || rule.type === "superCategory") {
         const id = typeof rule.value === "string" ? rule.value.trim() : "";
         if (!id || id.length > 128)
-          throw new Error("有一条还没选分类。");
+          throw new Error("有一条还没选分类");
         const result = { type: rule.type, value: id, exact: false };
         if (rule.label !== undefined) {
           if (typeof rule.label !== "string" || rule.label.trim().length > 80) {
-            throw new Error("分类名最多 80 个字。");
+            throw new Error("分类名最多 80 个字");
           }
           result.label = rule.label.trim();
         }
@@ -165,13 +165,13 @@
         !rule.value.trim() ||
         rule.value.length > 120
       ) {
-        throw new Error("程序名和网址要 1～120 个字。");
+        throw new Error("应用名和网址要填 1 到 120 个字符");
       }
       const normalized =
         rule.type === "website"
           ? normalizeHost(rule.value)
           : normalizeApp(rule.value);
-      if (!normalized) throw new Error("程序名不能空着。");
+      if (!normalized) throw new Error("应用名不能为空");
       return {
         type: rule.type,
         value: normalized,
@@ -218,30 +218,30 @@
 
   function validatePlant(value) {
     if (!value || typeof value !== "object")
-      throw new Error("这盆花的设置有问题。");
+      throw new Error("这盆花的设置不对");
     const species = SPECIES.find((item) => item.id === value.species);
-    if (!species) throw new Error("先选一种花。");
+    if (!species) throw new Error("先选一种花");
     const targetMinutes = integer(
       value.targetMinutes,
       1,
       1440,
-      "开花时间要填 1～1440 分钟的整数。",
+      "「多久开花」填 1 到 1440 之间的整数，单位是分钟",
     );
     const supplied = value.penalty || {};
     const kind = supplied.kind === undefined ? "percent" : supplied.kind;
     if (!["percent", "minutes"].includes(kind))
-      throw new Error("扣进度的方式不对。");
+      throw new Error("「扣时间方式」不对");
     const amount = integer(
       supplied.amount === undefined ? 10 : supplied.amount,
       1,
       kind === "percent" ? 100 : 1440,
-      "每次扣多少没填对。",
+      "每次扣的数值不对",
     );
     const graceSeconds = integer(
       supplied.graceSeconds === undefined ? 30 : supplied.graceSeconds,
       0,
       300,
-      "「切走多少秒后扣」要填 0～300 的整数。",
+      "「切走几秒后扣时间」要填 0 到 300 的整数",
     );
     return {
       name: nameOf(value.name),
@@ -297,7 +297,7 @@
 
   function savedPlan(value) {
     if (!value || typeof value !== "object" || Array.isArray(value))
-      throw new Error("存过的方案读不出来。");
+      throw new Error("有个方案读不出来");
     return { id: validId(value.id), name: nameOf(value.name), ...plantingSettings(value) };
   }
 
@@ -307,10 +307,10 @@
         value.species.length > SPECIES.length ||
         value.species.some((id) => !SPECIES.some((item) => item.id === id)) ||
         new Set(value.species).size !== value.species.length)
-      throw new Error("成就的进度记录有问题，原来的数据没动。");
+      throw new Error("奖牌进度不对，原来的数据没变");
     return {
       totalBlooms: integer(value.totalBlooms, value.species.length, Number.MAX_SAFE_INTEGER,
-        "成就的数量记录有问题，原来的数据没动。"),
+        "奖牌数量不对，原来的数据没变"),
       species: [...value.species],
       verifiedAt: timestamp(value.verifiedAt),
     };
@@ -320,7 +320,7 @@
     if (value === undefined) return {};
     if (!value || typeof value !== "object" || Array.isArray(value) ||
         Object.keys(value).some((id) => !ACHIEVEMENTS.some((item) => item.id === id)))
-      throw new Error("成就的记录格式不对，原来的数据没动。");
+      throw new Error("奖牌记录格式不对，原来的数据没变");
     return Object.fromEntries(Object.entries(value).map(([id, at]) => [id, timestamp(at)]));
   }
 
@@ -330,13 +330,13 @@
 
   function variantFromRoll(value) {
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value >= 1)
-      throw new Error("异色的抽取记录有问题，原来的数据没动。");
+      throw new Error("稀有色抽取结果不对，原来的数据没变");
     return value < HIDDEN_CHANCE ? "hidden" : "normal";
   }
 
   function counter(value) {
     if (!Number.isSafeInteger(value) || value < 0)
-      throw new Error("养花时间有问题，原来的数据没动。");
+      throw new Error("种花时长不对，原来的数据没变");
     return value;
   }
 
@@ -351,14 +351,14 @@
     if (value == null) return null;
     if (typeof value !== "object" || Array.isArray(value) || value.schema !== 1 ||
         !Array.isArray(value.categories) || value.categories.length > FOCUS_CATEGORY_LIMIT)
-      throw new Error("这个版本读不了养花时间的记录，请更新插件。");
+      throw new Error("这个版本读不了种花时长记录，更新插件再试");
     const stats = {
       schema: 1, startedAt: timestamp(value.startedAt), totalMs: counter(value.totalMs),
       longestMs: counter(value.longestMs), streakMs: counter(value.streakMs),
       categories: value.categories.map((item) => {
         if (!item || typeof item.id !== "string" || !item.id.trim() || item.id.length > 128 ||
             typeof item.name !== "string" || item.name.length > 80 || !counter(item.ms))
-          throw new Error("各分类的养花时间有问题，原来的数据没动。");
+          throw new Error("各分类的种花时长不对，原来的数据没变");
         return { id: item.id.trim(), name: item.name.trim(), ms: item.ms };
       }),
       uncategorizedMs: counter(value.uncategorizedMs), otherMs: counter(value.otherMs),
@@ -367,7 +367,7 @@
       counter(stats.uncategorizedMs + stats.otherMs)));
     if (new Set(stats.categories.map((item) => item.id)).size !== stats.categories.length ||
         sum !== stats.totalMs || stats.longestMs > stats.totalMs || stats.streakMs > stats.longestMs)
-      throw new Error("养花时间加起来对不上，原来的数据没动。");
+      throw new Error("种花时长加起来和总时长对不上，原来的数据没变");
     return stats;
   }
 
@@ -401,7 +401,7 @@
     const stats = state?.focusStats;
     const totalMs = stats?.totalMs || 0;
     const buckets = (stats?.categories || []).map((item) => ({
-      ...item, kind: "category", name: item.name || "未命名分类",
+      ...item, kind: "category", name: item.name || "没起名的分类",
     }));
     if (stats?.uncategorizedMs) buckets.push({ kind: "uncategorized", id: null, name: "未分类", ms: stats.uncategorizedMs });
     if (stats?.otherMs) buckets.push({ kind: "other", id: null, name: "其他", ms: stats.otherMs });
@@ -497,28 +497,28 @@
 
   function validId(value) {
     if (typeof value !== "string" || !value.trim() || value.length > 128) {
-      throw new Error("内部编号有问题，重新打开插件试试。");
+      throw new Error("插件数据出错了，关掉再打开试试");
     }
     return value;
   }
 
   function timestamp(value) {
     if (!Number.isSafeInteger(value) || value < 0)
-      throw new Error("存下来的时间有问题，原来的数据没动。");
+      throw new Error("记录的时间点不对，原来的数据没变");
     return value;
   }
 
   function savedPlant(value, mature) {
     if (!value || typeof value !== "object")
-      throw new Error("有一朵花的记录有问题，原来的数据没动。");
+      throw new Error("有一朵花的记录坏了，原来的数据没变");
     const id = validId(value.id);
     const targetMs = integer(
       value.targetMs,
       60000,
       86400000,
-      "有一朵花的时长有问题，原来的数据没动。",
+      "有一朵花的用时不对，原来的数据没变",
     );
-    if (targetMs % 60000 !== 0) throw new Error("有一朵花的时长有问题，原来的数据没动。");
+    if (targetMs % 60000 !== 0) throw new Error("有一朵花的用时不对，原来的数据没变");
     const base = {
       id,
       name: nameOf(value.name),
@@ -528,22 +528,22 @@
         value.progressMs,
         0,
         targetMs,
-        "有一朵花的进度有问题，原来的数据没动。",
+        "有一朵花的生长进度不对，原来的数据没变",
       ),
       createdAt: timestamp(value.createdAt),
     };
     // Older unrelated metadata named "note" remains untouched by the store.
     if (value.taskNote !== undefined) base.taskNote = taskNoteOf(value.taskNote);
     if (!SPECIES.some((item) => item.id === base.species))
-      throw new Error("有一朵花的品种认不出来，原来的数据没动。");
+      throw new Error("有一朵花认不出品种，原来的数据没变");
     if (value.variant !== undefined) {
       if (!["normal", "hidden"].includes(value.variant))
-        throw new Error("这个版本认不出一朵花的颜色，请更新插件。");
+        throw new Error("有一朵花的颜色，当前版本认不出来，更新插件再试");
       base.variant = value.variant;
     }
     if (mature) {
       if (base.progressMs !== targetMs)
-        throw new Error("花园里有一朵还没开的花，原来的数据没动。");
+        throw new Error("院子记录里混进了没开的花，原来的数据没变");
       base.bloomAt = timestamp(value.bloomAt);
       return base;
     }
@@ -604,10 +604,10 @@
       Array.isArray(value) ||
       ![1, 2].includes(value.schema)
     ) {
-      throw new Error("这个版本打不开花园的数据，请更新插件，不要清空数据。");
+      throw new Error("这个版本打不开院子，先更新插件，别清除插件数据");
     }
     if (!Array.isArray(value.garden)) {
-      throw new Error("花园的记录格式不对，原来的数据没动。");
+      throw new Error("院子记录格式不对，原来的数据没变");
     }
     const state = initialState();
     state.paused = value.paused === true;
@@ -620,10 +620,10 @@
     state.garden = value.garden.map((plant) => savedPlant(plant, true));
     if (value.plans !== undefined) {
       if (!Array.isArray(value.plans) || value.plans.length > 20)
-        throw new Error("方案最多存 20 个。");
+        throw new Error("最多能存 20 个方案");
       state.plans = value.plans.map(savedPlan);
       if (new Set(state.plans.map((plan) => plan.id)).size !== state.plans.length)
-        throw new Error("有两个方案的编号一样。");
+        throw new Error("两个方案的编号重复了");
     }
     state.lastPlanting = value.lastPlanting == null ? null : plantingSettings(value.lastPlanting);
     state.collection = savedCollection(value.collection);
@@ -631,7 +631,7 @@
     state.earnedAchievements = savedAchievements(value.earnedAchievements);
     state.achievementRevision = value.achievementRevision === undefined ? 0 : integer(
       value.achievementRevision, 0, ACHIEVEMENT_REVISION,
-      "这个版本读不了成就的记录，请更新插件。",
+      "这个版本读不了奖牌记录，更新插件再试",
     );
     state.focusStats = savedFocusStats(value.focusStats);
     const ids = [
@@ -639,7 +639,7 @@
       ...(state.active ? [state.active.id] : []),
     ];
     if (new Set(ids).size !== ids.length) {
-      throw new Error("有两朵花的编号一样，原来的数据没动。");
+      throw new Error("两朵花的编号重复了，原来的数据没变");
     }
     state.focus = cleanFocus(value.focus);
     state.lastAt = value.lastAt == null ? null : timestamp(value.lastAt);
@@ -660,7 +660,7 @@
           value.lastPenalty.lostMs,
           0,
           86400000,
-          "扣进度的记录有问题，原来的数据没动。",
+          "扣时间的记录不对，原来的数据没变",
         ),
       };
     }
@@ -703,7 +703,7 @@
     };
     state.garden.unshift(mature);
     state.collection.totalBlooms = integer(state.collection.totalBlooms + 1, 1,
-      Number.MAX_SAFE_INTEGER, "花的数量到上限了。");
+      Number.MAX_SAFE_INTEGER, "花的数量到上限了");
     if (!state.collection.species.includes(mature.species))
       state.collection.species.push(mature.species);
     if (mature.variant === "hidden") {
@@ -799,7 +799,7 @@
     else if (state.achievementRevision < ACHIEVEMENT_REVISION || state.focusStats === null || state.hiddenCollection === null)
       state = refreshAchievements(state, now);
     if (!input || typeof input !== "object")
-      throw new Error("这个操作不对，重新打开插件试试。");
+      throw new Error("这个操作无效，关掉插件再打开试试");
     if (input.type === "error" && input.sessionId !== undefined && input.sessionId !== state.sessionId)
       return { state, notes, ignored: true };
     if (input.type === "boot") {
@@ -873,10 +873,10 @@
     switch (input.type) {
       case "plant": {
         if (state.active)
-          throw new Error("已经有一盆在长了，等它开花，或者先拔掉。");
+          throw new Error("已经有一盆花在长了，等它开花或先拔掉");
         const id = validId(input.id);
         if (state.garden.some((plant) => plant.id === id))
-          throw new Error("这朵花的编号重复了，再试一次。");
+          throw new Error("这朵花的编号被占用了，再试一次");
         state.active = {
           ...validatePlant(input.plant),
           id,
@@ -895,46 +895,46 @@
       }
       case "replant":
         if (!state.active || state.active.id !== input.id)
-          throw new Error("这盆花已经不在了，可能刚开花，也可能被拔掉了。");
+          throw new Error("找不到这盆花了，可能刚开花，也可能被拔掉了");
         if (typeof input.enabled !== "boolean")
-          throw new Error("「开花后接着种同一种」的设置不对。");
+          throw new Error("「开花后自动再种一盆一样的」设置不对");
         if (input.enabled) state.active.autoReplant = true;
         else delete state.active.autoReplant;
         break;
       case "pause":
         if (typeof input.paused !== "boolean")
-          throw new Error("暂停的设置不对。");
+          throw new Error("「暂停」设置不对");
         state.paused = input.paused;
         state.interruption = null;
         endFocusStreak(state);
         break;
       case "notifications":
         if (typeof input.enabled !== "boolean")
-          throw new Error("通知的设置不对。");
+          throw new Error("「开花提醒」设置不对");
         state.notify = input.enabled;
         break;
       case "language":
         // Absent means "follow the system", so older saves read the same as before.
         if (input.language === "auto") delete state.language;
         else if (LANGUAGES.includes(input.language)) state.language = input.language;
-        else throw new Error("语言的设置不对。");
+        else throw new Error("「语言」设置不对");
         break;
       case "scheme":
         // Like the language, absent means "follow the system".
         if (input.scheme === "auto") delete state.scheme;
         else if (SCHEMES.includes(input.scheme)) state.scheme = input.scheme;
-        else throw new Error("颜色的设置不对。");
+        else throw new Error("「配色」设置不对");
         break;
       case "island":
         // Only "off" is saved, so older saves keep showing the pot on the island.
         if (typeof input.enabled !== "boolean")
-          throw new Error("岛的设置不对。");
+          throw new Error("「在灵动岛显示」设置不对");
         if (input.enabled) delete state.island;
         else state.island = false;
         break;
       case "rules":
         if (!state.active || state.active.id !== input.id)
-          throw new Error("这盆花已经不在了，可能刚开花，也可能被拔掉了。");
+          throw new Error("找不到这盆花了，可能刚开花，也可能被拔掉了");
         state.active.rules = validateRules(input.rules);
         // Editing what grows the plant is a user choice, never an interruption.
         state.interruption = null;
@@ -946,14 +946,14 @@
           state.active?.id === input.id
             ? state.active
             : state.garden.find((item) => item.id === input.id);
-        if (!plant) throw new Error("这朵花已经不在了。");
+        if (!plant) throw new Error("找不到这朵花了");
         plant.name = nameOf(input.name);
         break;
       }
       case "note": {
         const plant = state.active?.id === input.id
           ? state.active : state.garden.find((item) => item.id === input.id);
-        if (!plant) throw new Error("这朵花已经不在了。");
+        if (!plant) throw new Error("找不到这朵花了");
         plant.taskNote = taskNoteOf(input.note);
         break;
       }
@@ -963,14 +963,14 @@
         const plan = { id, name, ...plantingSettings(input.plant) };
         const index = state.plans.findIndex((item) => item.id === id);
         if (index === -1) {
-          if (state.plans.length >= 20) throw new Error("方案最多存 20 个，先删一个。");
+          if (state.plans.length >= 20) throw new Error("最多能存 20 个方案，先删掉一个再存");
           state.plans.push(plan);
         } else state.plans[index] = plan;
         break;
       }
       case "deletePlan":
         if (!state.plans.some((plan) => plan.id === input.id))
-          throw new Error("这个方案已经删掉了。");
+          throw new Error("这个方案已经删了");
         state.plans = state.plans.filter((plan) => plan.id !== input.id);
         break;
       case "delete":
@@ -981,11 +981,11 @@
         } else if (state.garden.some((plant) => plant.id === input.id)) {
           state.garden = state.garden.filter((plant) => plant.id !== input.id);
         } else {
-          throw new Error("这朵花已经不在了。");
+          throw new Error("找不到这朵花了");
         }
         break;
       case "error":
-        state.lastError = String(input.message || "后台出了问题。").slice(
+        state.lastError = String(input.message || "插件后台出错了").slice(
           0,
           300,
         );
@@ -997,7 +997,7 @@
         state.lastError = null;
         break;
       default:
-        throw new Error("这个版本不支持这个操作。");
+        throw new Error("这个版本不支持这个操作");
     }
     return { state, notes };
   }

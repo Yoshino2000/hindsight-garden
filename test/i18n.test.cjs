@@ -60,9 +60,9 @@ test("all built-in plant and achievement metadata localizes without changing per
 
 test("longer core templates win over generic time templates and user content stays intact", () => {
   const en=I.create("en"),ja=I.create("ja");
-  assert.equal(en.message("连续 25 分钟"),"25 min in a row");
+  assert.equal(en.message("连续 25 分钟"),"25 min straight");
   const name="论文・My花 <b> {0}";
-  assert.equal(en.t("「{0}」开花了",name),`“${name}” bloomed`);
+  assert.equal(en.t("「{0}」开花了",name),`“${name}” bloomed.`);
   assert.equal(ja.message(`「${name}」开花了`),`「${name}」が咲きました`);
   assert.equal(en.message("Custom error <script>花</script>"),"Custom error <script>花</script>");
 });

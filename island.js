@@ -15,7 +15,7 @@
     cosmos: "#e88fc0",
     lily: "#f0a8c0",
   };
-  const STAGES = ["种子", "发芽", "长叶", "结花苞", "开花"];
+  const STAGES = ["种子", "发芽", "长叶", "长花苞", "开花"];
   const DRIFT_MS = 3000;
   const RETRY_MS = 30000;
   const CALL_MS = 8000;
@@ -67,7 +67,7 @@
     const start = now - (plant.targetMs - left);
     const timer = { type: "timer", start: iso(start), end: iso(now + left), color };
     if (!growing) timer.pausedAt = iso(now);
-    const status = growing ? t("正在长") : state.paused ? t("暂停了") : t("没在长");
+    const status = growing ? t("正在长") : state.paused ? t("已暂停") : t("没在长");
     const stageName = t(STAGES[stage]);
     const name = fit(plant.name, 12) || fit(t(species.name), 12);
     return {
@@ -86,7 +86,7 @@
           timer,
           state.paused ? { type: "button", id: "resume", icon: "Play" } : { type: "button", id: "pause", icon: "Pause" },
         ],
-        bottomRight: { type: "text", text: [{ text: fit(t("一共 {0}", minutesText(plant.targetMs, t)), 20), dim: true }] },
+        bottomRight: { type: "text", text: [{ text: fit(t("共 {0}", minutesText(plant.targetMs, t)), 20), dim: true }] },
       },
     };
   }

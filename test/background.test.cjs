@@ -533,7 +533,7 @@ test("background bloom notifications follow English, Japanese and fallback syste
     assert.equal(host.notifications.length, 1);
     assert.equal(host.notifications[0].body, language === "ja-JP"
       ? "「阅读绣球」が咲きました"
-      : "“阅读绣球” bloomed");
+      : "“阅读绣球” bloomed.");
     assert.equal((await live.store.load()).garden[0].name, "阅读绣球");
   }
 });

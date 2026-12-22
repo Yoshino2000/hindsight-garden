@@ -60,7 +60,7 @@ test("a growing pot shows its stage and a running countdown to bloom", () => {
   assert.deepEqual(content.open.left[1].colors, [island.COLORS.hydrangea, null, null, null]);
   assert.equal(content.open.left[1].current, 1);
   assert.deepEqual(content.open.right[1], { type: "button", id: "pause", icon: "Pause" });
-  assert.equal(content.open.bottomRight.text[0].text, "一共 60 分钟");
+  assert.equal(content.open.bottomRight.text[0].text, "共 60 分钟");
 });
 
 test("a pot that is not growing holds its countdown, and a paused one offers to resume", () => {
@@ -70,7 +70,7 @@ test("a pot that is not growing holds its countdown, and a paused one offers to 
   assert.equal(waiting.open.right[1].id, "pause");
   const paused = island.content(stateWith({ paused: true }), NOW, zh);
   checkLimits(paused);
-  assert.equal(paused.open.left[0].sub, "暂停了");
+  assert.equal(paused.open.left[0].sub, "已暂停");
   assert.deepEqual(paused.open.right[1], { type: "button", id: "resume", icon: "Play" });
   const fresh = island.content(stateWith({ paused: true }, { progressMs: 0 }), NOW, zh);
   checkLimits(fresh);
@@ -89,7 +89,7 @@ test("long names and every language stay inside the island's width limits", () =
   }
   const content = island.content(stateWith({}, { name: "Lavender for a very long reading afternoon" }), NOW, I18n.create("en"));
   assert.equal(content.open.topRight.text[0].text, "Lavender fo…");
-  assert.equal(I18n.create("ja").t("没在长"), "停止中");
+  assert.equal(I18n.create("ja").t("没在长"), "育っていません");
 });
 
 test("the sender skips unchanged layouts, follows drift and retries a failure after 30 s", async () => {

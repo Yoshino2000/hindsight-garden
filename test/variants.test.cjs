@@ -53,7 +53,7 @@ test("the five-percent decision has an exact exclusive threshold and rejects inv
   assert.equal(core.HIDDEN_CHANCE, 0.05);
   for (const roll of [0, 0.01, 0.049999999999999996]) assert.equal(core.variantFromRoll(roll), "hidden");
   for (const roll of [0.05, 0.5, 0.9999999999999999]) assert.equal(core.variantFromRoll(roll), "normal");
-  for (const roll of [-1, 1, NaN, Infinity, "0.01", null, undefined]) assert.throws(() => core.variantFromRoll(roll), /抽取记录/);
+  for (const roll of [-1, 1, NaN, Infinity, "0.01", null, undefined]) assert.throws(() => core.variantFromRoll(roll), /稀有色抽取结果不对/);
   const samples = Array.from({ length: 10000 }, (_, index) => (index + .5) / 10000);
   assert.equal(samples.filter((roll) => core.variantFromRoll(roll) === "hidden").length, 500);
 });
@@ -323,7 +323,7 @@ test("retrying a plant that never committed is a fresh request, while a committe
   let state = await store.load();
   assert.equal(draws, 2);
   assert.equal(state.garden[0].variant, "normal");
-  await assert.rejects(store.apply({ type: "plant", id: "same-id", plant: settings() }, 60000), /重复/);
+  await assert.rejects(store.apply({ type: "plant", id: "same-id", plant: settings() }, 60000), /编号被占用了/);
   assert.equal(draws, 2, "Duplicate archived ids are rejected before a new draw");
   await store.apply({ type: "delete", id: "same-id" }, 60000);
   state = await store.load();
