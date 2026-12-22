@@ -47,6 +47,30 @@ def native(path, across):
     return np.median(px.reshape(down, across, 9, 3), axis=2).astype(np.uint8)
 
 
+def like_tall(wide, tall):
+    """The two night drawings were painted apart: give the wide one the tall one's wood, lawn, path and grass tufts."""
+    out = wide.astype(float).copy(); split = lambda a: [a[..., i].astype(int) for i in range(3)]
+    near = lambda a, colour, reach: np.abs(a.astype(int) - colour).sum(2) < reach
+    def common(a, x0, y0, x1, y1): return np.median(a[y0:y1, x0:x1].reshape(-1, 3), 0)
+    lawn, path = common(wide, 330, 185, 360, 215), common(wide, 150, 108, 180, 114)
+    lawn_to, path_to = common(tall, 105, 285, 118, 292), common(tall, 95, 200, 110, 206)
+    r, g, b = split(wide); y, x = np.mgrid[:wide.shape[0], :wide.shape[1]]
+    corner = ((x < 52) & (y > 213)) | ((x > 333) & (y > 218)) | (y < 62)
+    teal = (y > 40) & (b > r + 20) & (g > r + 15) & (np.abs(g - b) <= 28) & (g + b < 200) & (~corner | near(wide, lawn, 26))
+    out[teal] = wide[teal] * (lawn_to / lawn)
+    on_path = (y > 56) & (y < 178) & near(wide, path, 34); out[on_path] = wide[on_path] + (path_to - path)
+    def recolour(mask, source):
+        """Same light and shade, other paint: the n-th brightest cell takes the n-th brightest colour."""
+        source = source[np.argsort(source @ [.3, .59, .11], kind="stable")]; tone = wide[mask] @ [.3, .59, .11]
+        rank = np.searchsorted(np.sort(tone), tone, "right") - 1
+        out[mask] = source[(rank * (len(source) - 1) / max(len(tone) - 1, 1)).astype(int)]
+    tr, tg, tb = split(tall)
+    wood = lambda r, g: (r > g + 8) & (r > 45)
+    recolour(box((186, 188, 321, 239), wide.shape) & wood(r, g), tall[box((118, 293, 252, 353), tall.shape) & wood(tr, tg)])
+    recolour((y > 62) & ~corner & (g > r + 25) & (g + b > 200), tall[box((0, 275, 256, 293), tall.shape) & (tb > tr + 60) & (tb > 110)])
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def poly(points, shape):
     im = Image.new("1", (shape[1], shape[0])); ImageDraw.Draw(im).polygon(points, fill=1, outline=1)
     return np.asarray(im).copy()
@@ -61,6 +85,7 @@ for size, cut in CUT.items():
     across = cut["across"]
     for time in ("day", "night"):
         bare, full = native(SRC / f"bare-{size}-{time}.png", across), native(SRC / f"full-{size}-{time}.png", across)
+        if (size, time) == ("wide", "night"): bare, full = (like_tall(a, built["tall", "night"][0]) for a in (bare, full))
         h, w = bare.shape[:2]
         # The two drawings share one lawn colour: measured on the front lawn.
         front = box((0, int(h * .73), w, h), bare.shape)

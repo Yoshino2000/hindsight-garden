@@ -103,7 +103,7 @@ def petals(a, name):
     if want == "white": return seen & (high > .5) & (sat < (.42 if name == "lily" else .24)) & ((sat < .2) | (hue < 62))
     first, last = want
     inside = (hue >= first) & (hue <= last) if first < last else (hue >= first) | (hue <= last)
-    return seen & inside & (sat > (.1 if name == "hydrangea" else .16)) & (high > (.62 if name == "sunflower" else .2))
+    return seen & inside & (sat > (.1 if name == "hydrangea" else .16)) & (high > {"sunflower": .62, "rose": .15}.get(name, .2))
 
 
 def rare(a, name):
