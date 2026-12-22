@@ -18,7 +18,9 @@ Verified on 2026-12-22 using Node 24.18.1, Python 3.13.12 and Chromium with the 
 - Rain, evening and cherry blossoms with birds and butterflies were captured with animation on.
 - `scripts/package.py` built the ZIP and checked its file list, art sizes and page links.
 
-Not checked: installing 0.24.0 in native Backglance, system notifications, the island in native Backglance, Windows, and screen readers.
+Installed over 0.23.0 in native Backglance 0.14.2 on macOS on 2026-12-22, from the ZIP through its own dialog. The flower and both badges were still there and nothing was logged as an error. The yard, planting, album and settings pages were looked at in light mode. That turned up the number arrows, the pale empty date and a wrong sentence in a week without flowers; all three are fixed, and the fixes were checked in WebKit and by the scripts above.
+
+Not checked: system notifications, the island and dark mode in native Backglance, Windows, and screen readers.
 
 ## Previous 0.23.0 results
 
