@@ -4,7 +4,7 @@
 
 I wrote this third-party plugin for [Backglance](https://github.com/Tomotsugu-dev/Backglance) (formerly Hindsight). You can use the time you spend reading or coding on your computer to grow flowers in a little pixel art yard.
 
-<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="The yard and the flower growing in a pot"></p>
+<p align="center"><img src="docs/media/time-garden.en.webp" width="760" alt="Time Garden: a Backglance plugin that grows flowers with your computer time"></p>
 
 ## How to grow flowers
 

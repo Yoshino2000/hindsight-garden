@@ -84,7 +84,9 @@ def main():
         for name in FILES:
             data = (ROOT / name).read_bytes()
             if not name.endswith((".png", ".jpg")):
-                data = data.decode("utf-8-sig").replace("\r\n", "\n").encode("utf-8")
+                text = data.decode("utf-8-sig").replace("\r\n", "\n")
+                # The films in the READMEs are for GitHub and too heavy to ship; the package shows a still instead.
+                data = re.sub(r"docs/media/time-garden\.[\w-]+\.webp", "docs/screenshots/wide.jpg", text).encode("utf-8")
             total += len(data)
             entry = zipfile.ZipInfo(name, date_time=(2026, 10, 25, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED

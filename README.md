@@ -4,7 +4,7 @@
 
 这是我给 [Backglance](https://github.com/Tomotsugu-dev/Backglance)（原名 Hindsight）写的第三方插件。可以拿平时在电脑上看书、写代码的时间，在像素小院里种花。
 
-<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="院子和正在长的这盆花"></p>
+<p align="center"><img src="docs/media/time-garden.zh-CN.webp" width="760" alt="时光花园：Backglance 插件，用上机时间种花"></p>
 
 ## 怎么种花
 
