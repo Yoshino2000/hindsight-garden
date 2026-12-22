@@ -1,0 +1,10 @@
+Game sprites in exactly the style, palette, light and pixel size of the attached garden picture. The second attached picture shows the plant and the pot; keep the pot's shape and colours but draw everything with smaller pixels and a little more detail, so it fits into the garden picture.
+Pixel art on one grid: the pot is 48 pixels wide, the whole row about 400 pixels wide, enlarged about 5 times, every art pixel a crisp square block. No gradients, no blur, no glow, no half-transparent pixels. Outline in dark blue-green, not black.
+
+One horizontal row of five stages of the same potted plant, a hydrangea, evenly spaced with wide gaps, all pots identical in size and shape and standing on the same baseline:
+1. the pot with bare soil and one seed on it
+2. a small sprout with two leaves
+3. a young plant with several leaves, no bud
+4. a taller plant with one tight round green flower ball
+5. in full bloom: one large round flower ball of violet-blue florets with lilac lights
+The plant is up to 1.3 times as tall as the pot, leaves bend a little to different sides. No face on the pot. Transparent background, no ground, no shadow, no text, no frame. Wide canvas, about 5:2.

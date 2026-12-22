@@ -1,0 +1,12 @@
+Low-resolution pixel art sprites for a 16-bit console farming game. The attached picture shows the garden they belong to: same palette family, same thick dark outline in a dark version of the local colour, same light from the upper left, same drawing style. Every art pixel is one crisp square block, all on one grid. No anti-aliasing, no gradients, no blur, no glow, no half-transparent pixels. No faces on objects. Transparent background. No ground, no cast shadow, no text, no letters, no numbers, no frame, no badge plate behind the icons.
+Eight separate item icons in TWO rows of four, evenly spaced with wide empty gaps, each about 32 blocks wide and 32 blocks tall, all the same visual size. Wide canvas, 2:1.
+Row 1, left to right:
+1. one white daisy with a short stem and two leaves
+2. a woven basket full of mixed garden flowers
+3. a round wreath made of eight different garden flowers (sunflower, blue hydrangea, red tulip, white daisy, red rose, purple lavender, pink cosmos, white lily) with an empty middle
+4. a shiny golden watering can
+Row 2, left to right:
+5. a round brass pocket stopwatch with one button on top, plain dial with two hands
+6. a wooden hourglass with green sand
+7. three paper seed packets fanned out, one yellow, one blue, one red, each with a simple flower picture
+8. a light blue rose with a small four-pointed yellow star beside it

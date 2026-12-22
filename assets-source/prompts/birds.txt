@@ -1,0 +1,6 @@
+Low-resolution pixel art sprites for a 16-bit console farming game. The attached picture shows the garden they belong to: same palette family, same thick dark outline in a dark version of the local colour, same light from the upper left, same drawing style. Every art pixel is one crisp square block, all on one grid. No anti-aliasing, no gradients, no blur, no glow, no half-transparent pixels. No faces on objects. Transparent background. No ground, no cast shadow, no text, no letters, no numbers, no frame, no badge plate behind the icons.
+Nine small songbirds in THREE rows of three, evenly spaced with wide empty gaps. Every bird is about 22 blocks wide, seen from the side, flying to the RIGHT, feet tucked in. Square canvas.
+Each row is one bird in three wing positions, the body in exactly the same place and size: left wings raised high, middle wings held out level, right wings swung down.
+Row 1: a blue tit, blue wings and cap, yellow belly.
+Row 2: a robin, brown back, orange-red breast.
+Row 3: a goldfinch, yellow body, black wings with a white bar.

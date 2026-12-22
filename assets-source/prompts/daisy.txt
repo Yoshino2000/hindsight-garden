@@ -1,0 +1,10 @@
+Game sprites in exactly the style, palette, light and pixel size of the attached picture: a row of five growth stages of one potted plant. Repaint that row with a different plant: a white daisy. Keep the pot exactly as it is: same shape, same dark blue glaze with one white highlight, same bare clay foot, same size, same positions, same baseline.
+Pixel art on one grid with the same block size as the attached picture, every art pixel one crisp square block. No gradients, no blur, no glow, no half-transparent pixels. Outline in dark blue-green, flowers outlined in a dark tone of their own colour.
+
+Five stages, evenly spaced with wide gaps:
+1. the pot with bare soil and one seed on it
+2. a small sprout with two leaves
+3. a young plant with several leaves, no bud: a low tuft of small spoon-shaped leaves
+4. a taller plant with three small closed white buds
+5. in full bloom: five white daisies with yellow middles on thin stems of different heights
+The plant is up to 1.3 times as tall as the pot. Nothing touches the neighbouring pot. No face on the pot. Transparent background, no ground, no shadow, no text, no frame. Wide canvas, about 5:2.

@@ -1,0 +1,9 @@
+Coarse true pixel art with exactly the same pixel size, palette and drawing style as the attached picture. No gradients, no blur, no soft glow, no half-transparent pixels, no text, no people. The picture fills the whole canvas edge to edge, same proportions as the attached picture.
+Repaint the attached picture as the same garden years earlier, before anything was added to it. Everything that stays keeps exactly the same position, size, outline and colour: the two pictures must lie on top of each other pixel by pixel. What stays: every stone-edged flower bed with its bare soil, the sandy path, the wooden fence, the grass, the round stone paving, the blank wooden sign.
+Take these things away completely:
+- The big tree in the upper left corner: trunk, crown and every hanging leaf. Behind it there is only blue daytime sky with a few small clouds and the wooden fence running on to the left edge, with a few low plain bushes at its foot.
+- The shed in the upper right corner: roof, wall and window. Behind it there is only blue daytime sky with a few small clouds and the wooden fence running on to the right edge, with a few low plain bushes at its foot.
+- The pond at the left edge: water, lily pads, reeds and the big rocks around it. In its place there is only plain short grass and a little sandy path.
+- The cat. In its place there is only sandy path.
+- The round bushes that rise high above the fence. Bushes may only peek over it a little.
+The result is a tidy but plain yard: beds, path, fence, lawn, and a wide open sky.

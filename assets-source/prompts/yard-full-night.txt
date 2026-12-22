@@ -1,0 +1,4 @@
+Coarse true pixel art with exactly the same pixel size and drawing style as the attached picture. No gradients, no blur, no soft glow, no half-transparent pixels, no text, no people. The picture fills the whole canvas edge to edge.
+Repaint the attached picture at NIGHT. Every object keeps exactly the same position, size and outline, nothing is added except the lights named below, nothing is moved: the two pictures must lie on top of each other pixel by pixel.
+Night palette: sky #26304f with a few tiny stars, foliage #1f3d43 #2b5450 #3b6b5a, soil #3a2c3a #4a3742, everything shifted toward blue-violet and darker, still easy to read.
+Light: the shed window is lit warm yellow, and one small lantern hangs on the fence. They throw flat patches of warm amber light in hard-edged steps on the path and leaves near them. The blank wooden sign stays clearly visible in a mid brown (#8a6248), still completely empty.

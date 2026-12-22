@@ -1,0 +1,10 @@
+Low-resolution pixel art sprites for a 16-bit console farming game, to be planted on the garden in the first attached picture. The second attached picture shows how the plants are coloured.
+Very coarse pixels: each plant is only 32 pixels wide and at most 32 pixels tall, enlarged about 12 times with nearest neighbour, so every art pixel is a big crisp square block of about 12 by 12 image pixels, all on one grid. Count the blocks: 32 across one plant. A petal is 3 to 5 blocks, a leaf is 6 to 8 blocks. Do not add finer detail than that.
+About 16 colours per plant. Shadows shift toward blue-green, lights toward yellow. Selective outline in a dark version of the local colour, never pure black. Light from the upper left. No anti-aliasing, no gradients, no blur, no glow, no half-transparent pixels.
+
+Four different plants in ONE horizontal row, planted straight in the ground, no pots, wide empty gaps between them. Left to right:
+1. sunflower: two big heads, golden petals, dark brown centre
+2. hydrangea: a dome of three round violet-blue flower balls
+3. tulip: three upright red cup flowers with broad leaves
+4. daisy: six white flowers with yellow centres, low and wide
+Each is a compact clump with large flower heads and few leaves. All stand on the same baseline and differ clearly in silhouette. Transparent background. No soil, no grass, no ground, no cast shadow, no text, no frame. Wide canvas, about 5:2.

@@ -1,0 +1,6 @@
+Coarse true pixel art, exactly the same pixel size, palette, light and drawing style as the attached picture. Every art pixel is one crisp square block on one grid. No gradients, no blur, no glow, no half-transparent pixels, no text, no letters, no interface, no people. The picture fills the whole canvas edge to edge.
+
+The same back garden as in the attached picture, seen from the same angle and the same distance, painted as a WIDE landscape picture, 3:2, as an empty stage set. More garden to the left and right, same kind of things: tree at the upper left, wooden fence, bushes, shed with the brick-red roof at the upper right, pond at the left edge, sandy paths, the white cat asleep on the path.
+- No flowers and no blossoms anywhere, no pots.
+- Seven beds of bare dark soil with stone edges, different sizes and shapes, spread between 16% and 70% of the height and across the whole width.
+- The bottom 27% is quiet short grass. A little left of the middle lies the empty round stone paving, nothing on it. To the right of it, starting at the middle of the picture, stands one wide blank wooden garden sign on two short posts, exactly like the one in the attached picture: about 34% of the picture width and 17% of its height, seen straight from the front, completely empty.
