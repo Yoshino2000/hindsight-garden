@@ -53,7 +53,7 @@ test("the five-percent decision has an exact exclusive threshold and rejects inv
   assert.equal(core.HIDDEN_CHANCE, 0.05);
   for (const roll of [0, 0.01, 0.049999999999999996]) assert.equal(core.variantFromRoll(roll), "hidden");
   for (const roll of [0.05, 0.5, 0.9999999999999999]) assert.equal(core.variantFromRoll(roll), "normal");
-  for (const roll of [-1, 1, NaN, Infinity, "0.01", null, undefined]) assert.throws(() => core.variantFromRoll(roll), /随机签/);
+  for (const roll of [-1, 1, NaN, Infinity, "0.01", null, undefined]) assert.throws(() => core.variantFromRoll(roll), /抽取记录/);
   const samples = Array.from({ length: 10000 }, (_, index) => (index + .5) / 10000);
   assert.equal(samples.filter((roll) => core.variantFromRoll(roll) === "hidden").length, 500);
 });
@@ -85,7 +85,7 @@ test("old flower records remain ordinary without mutation or re-rolling during n
   assert.equal(valid.variant, undefined);
   assert.equal(JSON.stringify(original), raw);
   assert.equal(core.variantOf({ variant: "hidden" }), "hidden");
-  assert.throws(() => core.normalizeFlower({ ...original, variant: "unknown-future-palette" }), /配色/);
+  assert.throws(() => core.normalizeFlower({ ...original, variant: "unknown-future-palette" }), /颜色/);
 });
 
 test("a plant request draws once through CAS retries, ignores user tickets and never re-draws after restart", async (t) => {
@@ -151,7 +151,7 @@ test("competing completion commits and failed archive writes keep one persisted 
   for (let now = 10000; now <= 50000; now += 10000) await first.apply({ type: "tick", sessionId: SID }, now);
   const before = host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get();
   host.db.exec("CREATE TRIGGER fail_variant_bloom BEFORE INSERT ON garden_plants BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
-  await assert.rejects(first.apply({ type: "tick", sessionId: SID }, 60000), /存储空间不足/);
+  await assert.rejects(first.apply({ type: "tick", sessionId: SID }, 60000), /存储空间满了/);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   host.db.exec("DROP TRIGGER fail_variant_bloom");
   const results = await Promise.all([first.apply({ type: "tick", sessionId: SID }, 60000), second.apply({ type: "tick", sessionId: SID }, 60000)]);
@@ -227,10 +227,12 @@ test("two upgrading stores use the winning saved ticket without repeatedly sampl
 
 test("hidden milestones are permanent and leave all prior thirty-six definitions untouched", () => {
   const old = oldRuntime();
-  // Identity, names and thresholds are persistent; condition and description are display copy.
-  const persistent = ({ condition, description, ...item }) => item;
-  assert.deepEqual(core.ACHIEVEMENTS.slice(0, 36).map(persistent),
-    JSON.parse(JSON.stringify(old.GardenCore.ACHIEVEMENTS)).map(persistent));
+  // Identity and thresholds are persistent; names, wording, order and medal pictures are display.
+  const persistent = (items) => Object.fromEntries(JSON.parse(JSON.stringify(items))
+    .map(({ name, condition, description, badge, ...item }) => [item.id, item]));
+  const current = persistent(core.ACHIEVEMENTS), before = persistent(old.GardenCore.ACHIEVEMENTS);
+  assert.equal(Object.keys(before).length, 36);
+  for (const [id, item] of Object.entries(before)) assert.deepEqual(current[id], item, id);
   assert.equal(core.ACHIEVEMENTS.length, 52);
   let state = change(null, { type: "boot", sessionId: SID });
   for (const [index, item] of core.SPECIES.entries())
@@ -289,7 +291,7 @@ test("a failed old-pot migration preserves the entire row and reuses its uncommi
     if (fail && method === "db.execute" && params.sql.startsWith("UPDATE"))
       throw new Error("database or disk is full");
   };
-  await assert.rejects(current.load(), /存储空间不足/);
+  await assert.rejects(current.load(), /存储空间满了/);
   assert.equal(draws, 1);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   fail = false;
@@ -312,7 +314,7 @@ test("retrying a plant that never committed is a fresh request, while a committe
     if (fail && method === "db.execute" && params.sql.startsWith("UPDATE"))
       throw new Error("database or disk is full");
   };
-  await assert.rejects(store.apply({ type: "plant", id: "same-id", plant: settings() }, 0), /存储空间不足/);
+  await assert.rejects(store.apply({ type: "plant", id: "same-id", plant: settings() }, 0), /存储空间满了/);
   assert.equal(draws, 1);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   fail = false;
@@ -353,7 +355,7 @@ test("a lost acknowledgement after a successful plant write cannot cause a retry
   await assert.rejects(store.apply({ type: "plant", id: "committed", plant: settings() }, 0), /acknowledgement/);
   assert.equal(draws, 1);
   assert.equal((await store.load()).active.variantRoll, .01);
-  await assert.rejects(store.apply({ type: "plant", id: "committed", plant: settings() }, 0), /已有一株/);
+  await assert.rejects(store.apply({ type: "plant", id: "committed", plant: settings() }, 0), /已经有一盆/);
   assert.equal(draws, 1);
   const restarted = createStore(host.call, { random: () => { throw new Error("The ticket is already stored"); } });
   assert.equal((await restarted.load()).active.variantRoll, .01);

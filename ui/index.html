@@ -5,908 +5,350 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>时光花园</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="drawer.css" />
-    <link rel="stylesheet" href="album.css" />
-    <link rel="stylesheet" href="features.css" />
-    <link rel="stylesheet" href="compact.css" />
-    <link rel="stylesheet" href="achievements.css" />
-    <link rel="stylesheet" href="themes.css" />
-    <link rel="stylesheet" href="theme-effects.css" />
-    <link rel="stylesheet" href="pond.css" />
-    <link rel="stylesheet" href="focus.css" />
-    <link rel="stylesheet" href="variants.css" />
-    <link rel="stylesheet" href="breeze.css" />
-    <link rel="stylesheet" href="bloom.css" />
-    <link rel="stylesheet" href="glance.css" />
-    <link rel="stylesheet" href="dark.css" />
+    <link rel="stylesheet" href="scene.css" />
+    <link rel="stylesheet" href="panels.css" />
     <script src="scheme.js"></script>
+    <script src="scene-data.js"></script>
   </head>
   <body>
-    <main class="app">
-      <header class="app-header">
-        <div>
-          <p class="eyebrow">一小段时间，一点点生长</p>
-          <h1>时光花园<span class="brand-dot" aria-hidden="true"></span></h1>
-        </div>
-        <div class="header-controls">
-          <label class="language-control" for="language" title="界面语言"><svg class="language-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-2.4 2.4-2.4 10.1 0 12.5M8 1.75c2.4 2.4 2.4 10.1 0 12.5"/></svg><select id="language" aria-label="界面语言"></select></label>
-          <button id="scheme-toggle" class="scheme-toggle" type="button" title="配色" aria-label="配色"><svg class="scheme-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g data-icon="auto"><circle cx="8" cy="8" r="5.75"/><path d="M8 2.25a5.75 5.75 0 0 1 0 11.5Z" class="scheme-fill"/></g><g data-icon="light"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g><g data-icon="dark"><path d="M12.9 10.1A5.6 5.6 0 0 1 5.9 3.1a5.6 5.6 0 1 0 7 7Z"/></g></svg></button>
-          <button
-            id="compact-toggle"
-            class="button quiet small"
-            type="button"
-            aria-pressed="false"
-            title="只留下一盆花。在 Hindsight「设置 → 插件」中还可选择独立窗口。"
-          >
-            紧凑模式
-          </button>
-        </div>
-      </header>
-
-      <nav class="tabs" role="tablist" aria-label="花园页面">
-        <button
-          id="tab-current"
-          class="tab"
-          type="button"
-          role="tab"
-          aria-controls="view-current"
-          aria-selected="true"
-        >
-          当前盆栽
-        </button>
-        <button
-          id="tab-garden"
-          class="tab"
-          type="button"
-          role="tab"
-          aria-controls="view-garden"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          我的花园 <span id="garden-count" class="count">0</span>
-        </button>
-      </nav>
-
-      <p id="error" class="message error" role="alert" hidden></p>
-      <p id="notice" class="message notice" role="status" hidden></p>
-      <p id="loading" class="loading" role="status">正在打开你的小花园…</p>
-
-      <section
-        id="view-current"
-        role="tabpanel"
-        aria-labelledby="tab-current"
-        tabindex="0"
-      >
-        <div class="current-pot-layout">
-        <article id="current-hero" class="card hero" hidden>
-          <div class="hero-top">
-            <span id="growth-status" class="badge">等待连接</span>
-            <span id="stage-name" class="stage-name">从一颗种子开始</span>
-          </div>
-          <div class="plant-scene" aria-hidden="true">
-            <div class="scene-halo"></div>
-            <div id="hero-sprite" class="plant-sprite"></div>
-          </div>
-          <h2 id="plant-name">给时间种一朵花</h2>
-          <p id="plant-caption" class="hero-caption">
-            选一个现有分类，让日常活动慢慢养出一朵花。
-          </p>
-          <div id="current-plan" class="current-plan" hidden>
-            <p id="current-plan-summary" class="hint"></p>
-            <p id="current-rule-summary" class="hint"></p>
-          </div>
-          <div id="progress-area" hidden>
-            <div
-              id="progress"
-              class="progress"
-              role="progressbar"
-              aria-label="植物生长进度"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-            >
-              <div id="progress-fill" class="progress-fill"></div>
-              <span class="progress-ticks" aria-hidden="true"><i data-stage="1"></i><i data-stage="2"></i><i data-stage="3"></i></span>
+    <main class="app" data-theme="meadow">
+      <section id="view-garden" class="garden" aria-label="花园">
+        <header class="topbar">
+          <div class="week-block">
+            <div class="week">
+              <button id="garden-earlier" class="icon-button" type="button" title="上一周" aria-label="上一周"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+              <h1 id="garden-scene-title">本周</h1>
+              <button id="garden-later" class="icon-button" type="button" title="下一周" aria-label="下一周"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
             </div>
-            <div class="progress-text">
-              <span id="progress-time"></span
-              ><span id="progress-percent"></span>
-            </div>
-            <p id="progress-next" class="progress-next"></p>
+            <p class="week-total" aria-live="polite"><b id="garden-hours"></b> <span id="garden-period-summary"></span></p>
+            <p id="garden-empty" class="garden-note" hidden></p>
           </div>
-          <p id="growth-hint" class="hint">
-            符合规则时慢慢生长，离开时安心暂停。
-          </p>
-          <div class="hero-actions">
-            <button id="start-plant" class="button primary" type="button" hidden>
-              种下第一颗种子
-            </button>
-            <button id="pause" class="button primary" type="button" hidden>
-              暂停生长
-            </button>
-          </div>
-        </article>
+          <nav class="topnav" aria-label="页面">
+            <button id="open-album" class="nav-button" type="button" data-open="album" aria-expanded="false">相册</button>
+            <button id="open-achievements" class="nav-button" type="button" data-open="achievements" aria-expanded="false">成就</button>
+            <button id="open-photo" class="nav-button" type="button">截图</button>
+            <button id="open-settings" class="nav-button" type="button" data-open="settings" aria-expanded="false">设置</button>
+          </nav>
+        </header>
 
-        <section id="active-details" class="card detail-card" hidden>
-          <div class="section-heading">
-            <h2>这盆花的约定</h2>
-            <div class="detail-actions">
-              <button id="edit-rules" class="button quiet small" type="button">
-                修改规则
-              </button>
-              <button
-                id="rename-active"
-                class="button quiet small"
-                type="button"
-              >
-                重命名
-              </button>
-            </div>
+        <div class="garden-scene-viewport">
+          <div class="garden-scene" data-motion="false">
+            <div class="ground" aria-hidden="true"></div>
+            <div class="yard-item" data-item="lantern" aria-hidden="true" hidden></div>
+            <div class="yard-item" data-item="shed" aria-hidden="true" hidden></div>
+            <div class="yard-item" data-item="pond" aria-hidden="true" hidden></div>
+            <div class="yard-item" data-item="tree" aria-hidden="true" hidden></div>
+            <div class="yard-prop" aria-hidden="true"></div>
+            <div id="garden-grid" class="garden-plants" role="group" aria-label="开过的花"></div>
+            <div class="yard-item" data-item="cat" aria-hidden="true" hidden></div>
+            <div class="visitor ambience-bird" data-visiting="false" aria-hidden="true"><span class="visitor-flight"><span class="visitor-art"></span></span></div>
+            <div class="visitor ambience-butterfly" data-visiting="false" aria-hidden="true"><span class="visitor-flight"><span class="visitor-art"></span></span></div>
           </div>
-          <details id="growth-explanation" class="growth-explanation" open>
-            <summary><h3 id="growth-explanation-title">当前生长状态</h3><span id="growth-explanation-summary"></span></summary>
-            <dl id="growth-observation" class="growth-observation"></dl>
-            <p id="growth-advice" class="growth-advice"></p>
-          </details>
-          <div class="active-rule-row">
-            <ul id="active-rules" class="rule-summary" title="满足以下任意一条规则时累计时间。"></ul>
-            <p id="penalty-summary" class="mode-chip"></p>
-          </div>
-          <div class="detail-footer">
-            <span id="planted-at" class="subtle"></span
-            ><button
-              id="delete-active"
-              class="button text-danger small"
-              type="button"
-            >
-              移除盆栽
-            </button>
-          </div>
-          <section class="task-memory" aria-label="当前任务记忆">
-            <div class="task-memory-heading"><h3>留给这段时间的记忆</h3><button id="note-active" class="button quiet small" type="button">编辑备注</button></div>
-            <p id="active-task-note" class="task-copy"></p>
-          </section>
-          <div id="active-notification-slot"></div>
-        </section>
         </div>
 
-        <section
-          id="rules-edit-panel"
-          class="card form-card"
-          aria-labelledby="rules-edit-title"
-          hidden
-        >
-          <div class="section-heading">
-            <h2 id="rules-edit-title">修改生长规则</h2>
-            <button
-              id="cancel-rules-edit"
-              class="button quiet small"
-              type="button"
-            >
-              取消
-            </button>
-          </div>
-          <p class="hint field-intro">
-            调整哪些活动可以让这盆花生长。
-          </p>
-          <form id="rules-edit-form" novalidate>
-            <div class="catalog-tools">
-              <button
-                id="refresh-edit-catalogs"
-                class="button quiet small"
-                type="button"
-              >
-                刷新分类
-              </button>
-              <p id="edit-catalog-status" class="hint" role="status">
-                正在读取 Hindsight 分类…
-              </p>
-            </div>
-            <div id="edit-rules-list"></div>
-            <button id="add-edit-rule" class="button quiet small" type="button">
-              ＋ 添加规则
-            </button>
-            <button
-              id="save-rules-edit"
-              class="button primary wide save-rules"
-              type="button"
-            >
-              保存生长规则
-            </button>
-          </form>
-        </section>
-
-        <section
-          id="plant-form-panel"
-          class="card form-card"
-          aria-labelledby="plant-form-title"
-          hidden
-        >
-          <div class="section-heading">
-            <h2 id="plant-form-title">种下一点期待</h2>
-            <button id="cancel-plant" class="button quiet small" type="button">
-              重置选择
-            </button>
-          </div>
-          <p id="plant-form-hint" class="hint field-intro" hidden></p>
-          <form id="plant-form" class="plant-form-grid" novalidate>
-            <section class="plant-catalog" aria-label="种植方案与花种">
-          <section class="plant-presets" aria-label="种植方案">
-            <div class="preset-heading"><h3>种植方案 <span id="plan-count" class="count-pill" title="方案会保存品种、目标时长、规则与中断设置，最多 20 个。"></span></h3><select id="plan-select" aria-label="选择保存的种植方案"><option value="">选择方案，或使用上次设置</option></select></div>
-            <p id="plan-summary" class="preset-summary"></p>
-            <div class="preset-actions"><button id="plan-use" class="button quiet small" type="button" disabled>使用此方案</button></div>
-            <details class="preset-manage"><summary>保存或管理方案</summary>
-              <label class="field" for="plan-name"><span>方案内容</span><input id="plan-name" maxlength="40" placeholder="例如：论文阅读，类别与时长会自动附加" autocomplete="off"><small id="plan-name-preview" class="note-privacy"></small></label>
-              <div class="preset-actions">
-                <button id="plan-save" class="button quiet small" type="button">保存为新方案</button>
-                <button id="plan-update" class="button quiet small" type="button" disabled>用当前设置更新</button>
-                <button id="plan-delete" class="button text-danger small" type="button" disabled>删除方案</button>
-              </div>
-              <div id="plan-delete-confirm" class="preset-delete-confirm" hidden><p class="hint">确定删除这个方案吗？</p><div class="preset-actions"><button id="plan-delete-yes" class="button text-danger small" type="button">确认删除方案</button><button id="plan-delete-no" class="button quiet small" type="button">取消</button></div></div>
-            </details>
-          </section>
-            <fieldset>
-              <legend>挑一株喜欢的植物<span class="variant-chance" title="每次开花有 5% 概率遇见隐藏配色。">✧ 5%</span></legend>
-              <div id="species-options" class="species-options"></div>
-            </fieldset>
-            </section>
-            <section class="plant-plan" aria-label="设置生长计划">
-            <div class="field">
-              <div class="name-heading"><label for="plant-name-input">给它取个名字</label><button id="recommend-name" class="button quiet small" type="button" title="优先使用已选分类；没有分类时，随机组合任务名称与当前花朵">推荐</button></div>
-              <input
-                id="plant-name-input"
-                name="plantName"
-                maxlength="40"
-                required
-                placeholder="例如：论文阅读的绣球"
-                autocomplete="off"
-            /><small id="name-recommendation" role="status" aria-live="polite"></small></div>
-            <label class="field" for="plant-task-note"><span>给这朵花留一句任务记忆 <small>可选</small></span><textarea id="plant-task-note" maxlength="280" rows="2" placeholder="例如：读完第三章，记下两个新想法"></textarea></label>
-            <div class="field">
-              <label for="target-minutes">累计多少分钟开花</label>
-              <div class="input-unit">
-                <input
-                  id="target-minutes"
-                  name="targetMinutes"
-                  type="number"
-                  min="1"
-                  max="1440"
-                  step="1"
-                  value="60"
-                  required
-                /><span>分钟</span>
-                <div id="minute-presets" class="minute-presets" role="group" aria-label="常用时长">
-                  <button class="minute-preset" type="button" data-minutes="30">30</button>
-                  <button class="minute-preset" type="button" data-minutes="60">60</button>
-                  <button class="minute-preset" type="button" data-minutes="90">90</button>
-                  <button class="minute-preset" type="button" data-minutes="120">120</button>
-                  <button class="minute-preset" type="button" data-minutes="180">180</button>
-                </div>
-              </div>
-            </div>
-            <fieldset>
-              <legend>哪些活动可以让它生长</legend>
-              <p class="hint field-intro">满足任意一条即可生长</p>
-              <div class="catalog-tools">
-                <button
-                  id="refresh-catalogs"
-                  class="button quiet small"
-                  type="button"
-                >
-                  刷新分类
-                </button>
-                <p id="catalog-status" class="hint" role="status">
-                  正在读取 Hindsight 分类…
-                </p>
-              </div>
-              <div id="rules"></div>
-              <button id="add-rule" class="button quiet small" type="button">
-                ＋ 添加规则
-              </button>
-            </fieldset>
-            <fieldset class="penalty-fieldset">
-              <legend>生长模式与中断设置</legend>
-              <label class="check-row" for="penalty-enabled" title="默认关闭：切到其他活动时暂停生长。"
-                ><input id="penalty-enabled" type="checkbox" /><span>开启中断惩罚</span></label
-              >
-              <div id="penalty-options" class="penalty-options" hidden>
-                <label class="field" for="penalty-kind"
-                  ><span>扣减方式</span
-                  ><select id="penalty-kind">
-                    <option value="percent">扣除当前进度的百分比</option>
-                    <option value="minutes">扣除固定分钟数</option>
-                  </select></label
-                >
-                <div class="field-pair">
-                  <label class="field" for="penalty-amount"
-                    ><span id="penalty-amount-label">扣减比例（%）</span
-                    ><input
-                      id="penalty-amount"
-                      type="number"
-                      min="1"
-                      max="100"
-                      step="1"
-                      value="10" /></label
-                  ><label class="field" for="penalty-grace"
-                    ><span>宽限时间（秒）</span
-                    ><input
-                      id="penalty-grace"
-                      type="number"
-                      min="0"
-                      max="300"
-                      step="1"
-                      value="30"
-                  /></label>
-                </div>
-                <div class="penalty-timeline" title="切到不匹配的活动超过宽限时间，扣减一次。手动暂停和离开电脑时只暂停。" aria-hidden="true">
-                  <span class="penalty-step grow"></span><span id="penalty-timeline-grace" class="penalty-step grace"></span><span id="penalty-timeline-cut" class="penalty-step cut"></span>
-                </div>
-              </div>
-            </fieldset>
-            <div id="plant-notification-slot">
-              <div id="notification-settings" class="notification-settings">
-                <label class="check-row" for="notify" title="发送一条无声的系统通知。">
-                  <input id="notify" type="checkbox" checked />
-                  <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1.2 1.2H2.8Z"/><path d="M6.6 14h2.8"/></svg><span>花开时告诉我</span>
-                </label>
-                <label class="check-row" for="auto-replant" title="用同样的品种、规则和时长接着种一盆，花名沿用，任务记忆留空。">
-                  <input id="auto-replant" type="checkbox" />
-                  <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.8 6.4A5 5 0 0 0 3.6 5"/><path d="M3.2 9.6A5 5 0 0 0 12.4 11"/><path d="M3.2 2.6V5.4H6"/><path d="M12.8 13.4V10.6H10"/></svg><span>开花后自动续种</span>
-                </label>
-                <label class="check-row" for="island" title="在屏幕顶部的岛上显示阶段和开花倒计时，可直接暂停或继续。需要 Hindsight 0.11.1 及以上，最后显示的插件占用岛。">
-                  <input id="island" type="checkbox" checked />
-                  <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="5.5" width="12" height="5" rx="2.5"/><circle cx="5.2" cy="8" r="1"/></svg><span>在岛上显示</span>
-                </label>
-              </div>
-            </div>
-            <button
-              id="confirm-plant"
-              class="button primary wide"
-              type="button"
-            >
-              种下这颗种子
-            </button>
-            </section>
-            <details class="plant-artwork-details">
-              <summary>查看植物大图与介绍</summary>
-              <section class="species-preview" aria-label="植物高清预览">
-                <div class="species-preview-art" aria-hidden="true">
-                  <div id="species-preview-sprite" class="plant-sprite"></div>
-                </div>
-                <div class="species-preview-copy">
-                  <p class="eyebrow">花园植物图鉴</p>
-                  <h3 id="species-preview-name">向日葵</h3>
-                  <p id="species-preview-botanical" class="species-botanical"></p>
-                  <p id="species-preview-description" class="hint"></p>
-                </div>
-                <dl class="species-guide">
-                  <div><dt>从哪里来</dt><dd id="species-preview-origin"></dd></div>
-                  <div><dt>一段小故事</dt><dd id="species-preview-story"></dd></div>
-                  <div><dt>花语与寓意</dt><dd id="species-preview-meaning"></dd></div>
-                </dl>
-                <p id="species-preview-sources" class="species-sources"></p>
-                <p class="species-guide-note">「本花园寓意」为本园创作，学名介绍采用常见代表种或属。</p>
-              </section>
-            </details>
-          </form>
-        </section>
-
+        <div class="garden-foot">
+          <nav id="garden-pagination" class="pager" aria-label="切换花园" hidden>
+            <button id="garden-prev" class="icon-button" type="button" aria-label="上一座"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+            <span id="garden-page-label"></span>
+            <button id="garden-next" class="icon-button" type="button" aria-label="下一座"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+          </nav>
+        </div>
       </section>
 
-      <section
-        id="view-garden"
-        role="tabpanel"
-        aria-labelledby="tab-garden"
-        tabindex="0"
-        hidden
-      >
-        <section class="garden-island-card" aria-label="时光花园全景">
-          <div class="garden-heading">
-            <div>
-              <p id="garden-period-summary" class="eyebrow" aria-live="polite">你的时间，在这里留下花朵</p>
-              <h2 id="garden-scene-title">慢慢长成一座花园</h2>
-            </div>
-            <div class="garden-heading-controls">
-              <span id="garden-total" class="badge">0 株已开花</span>
-              <div class="garden-motion-setting">
-                <label class="garden-motion-control" for="garden-motion"><input id="garden-motion" type="checkbox" aria-describedby="garden-motion-hint" checked><span>轻柔动效</span></label>
-                <span id="garden-theme-label" class="subtle"></span>
-                <span id="garden-motion-hint" class="visually-hidden">秋千微摆，偶尔有小鸟和蝴蝶来访</span>
+      <section id="view-current" class="dock" aria-label="正在养的花">
+        <article id="current-hero" class="pot" hidden>
+          <button id="open-pot" class="pot-art" type="button" data-open="pot" aria-expanded="false" aria-label="这盆花的详情"><span id="hero-sprite" class="plant-sprite"></span></button>
+          <div class="pot-text">
+            <div class="pot-head"><h2 id="plant-name"></h2><button id="pause" class="text-button" type="button">暂停</button></div>
+            <p id="pot-left" class="pot-left"></p>
+            <div id="progress" class="progress" role="progressbar" aria-label="生长进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill" class="progress-fill"></div></div>
+          </div>
+          <p id="growth-status" class="pot-status" aria-live="polite"></p>
+        </article>
+        <div id="dock-empty" class="dock-empty" hidden>
+          <p id="dock-empty-text">还没种花</p>
+          <button id="start-plant" class="button primary" type="button">种一盆</button>
+        </div>
+        <div class="photo-text">
+          <p class="photo-head"><span id="photo-range"></span><span id="photo-count"></span></p>
+          <p id="photo-hours" class="pot-left"></p>
+        </div>
+      </section>
+
+      <button id="compact-exit" class="compact-exit" type="button" hidden>显示花园</button>
+
+      <button id="photo-exit" class="photo-exit" type="button" aria-label="返回" hidden></button>
+
+      <section id="panel-plant" class="panel" aria-label="种一盆" hidden>
+        <header class="panel-head">
+          <button class="icon-button" type="button" data-close title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <h2>种一盆</h2>
+        </header>
+        <form id="plant-form" class="panel-body" novalidate>
+          <p id="plant-form-hint" class="hint" hidden></p>
+          <div id="plan-row" class="row"><label class="row-label" for="plan-select">用存好的方案</label><select id="plan-select"></select></div>
+          <fieldset>
+            <legend>种什么</legend>
+            <div id="species-options" class="species-options"></div>
+            <details class="fold"><summary>花的介绍</summary>
+              <section class="species-guide" aria-label="花的介绍">
+                <div id="species-preview-sprite" class="plant-sprite" aria-hidden="true"></div>
+                <div>
+                  <h3 id="species-preview-name"></h3>
+                  <p id="species-preview-botanical" class="hint"></p>
+                </div>
+                <dl>
+                  <dt>产地</dt><dd id="species-preview-origin"></dd>
+                  <dt>来历</dt><dd id="species-preview-story"></dd>
+                  <dt>花语</dt><dd id="species-preview-meaning"></dd>
+                </dl>
+                <p id="species-preview-sources" class="hint"></p>
+              </section>
+            </details>
+          </fieldset>
+          <div class="field">
+            <label for="target-minutes">多久开花</label>
+            <div class="minutes">
+              <div id="minute-presets" class="segments" role="group" aria-label="常用时长">
+                <button type="button" data-minutes="30">30</button>
+                <button type="button" data-minutes="60">60</button>
+                <button type="button" data-minutes="90">90</button>
+                <button type="button" data-minutes="120">120</button>
+                <button type="button" data-minutes="180">180</button>
               </div>
+              <span class="unit-input"><input id="target-minutes" name="targetMinutes" type="number" min="1" max="1440" step="1" value="60" required /><span>分钟</span></span>
             </div>
           </div>
-          <div class="garden-scene-viewport"><div class="garden-scene">
-            <div class="theme-ornament" aria-hidden="true"></div>
-            <svg
-              class="garden-landscape"
-              viewBox="0 0 1000 760"
-              data-projection-x="78.75"
-              data-projection-y="45"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <defs>
-                <clipPath id="pond-water-surface-clip"><ellipse cx="749" cy="324" rx="62" ry="23" /></clipPath>
-                <linearGradient id="grass-top" x1="0" y1="0" x2="0" y2="1">
-                  <stop stop-color="#d8e6b7" />
-                  <stop offset="1" stop-color="#b5ce93" />
-                </linearGradient>
-                <linearGradient id="island-left" x1="0" y1="0" x2="0" y2="1">
-                  <stop stop-color="#a0bb88" />
-                  <stop offset="1" stop-color="#82a578" />
-                </linearGradient>
-                <linearGradient id="island-right" x1="0" y1="0" x2="0" y2="1">
-                  <stop stop-color="#8ca875" />
-                  <stop offset="1" stop-color="#719465" />
-                </linearGradient>
-                <linearGradient id="pond-water" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#badfda" />
-                  <stop offset="1" stop-color="#8fc8c5" />
-                </linearGradient>
-                <linearGradient id="distant-hill-fade" x1="0" y1="0" x2="0" y2="1">
-                  <stop stop-color="#bdcdb5" stop-opacity=".85" />
-                  <stop offset="1" stop-color="#d5debf" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id="scenery-leaf" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#d0dcb7" />
-                  <stop offset="1" stop-color="#a5bd9a" />
-                </linearGradient>
-                <clipPath id="distant-outside-clip">
-                  <path clip-rule="evenodd" fill-rule="evenodd" d="M0 0H1000V760H0Z M482.5 140Q500 130 517.5 140L955 390Q972.5 400 955 410L517.5 660Q500 670 482.5 660L45 410Q27.5 400 45 390Z" />
-                </clipPath>
-                <clipPath id="flowerbed-grid-clip">
-                  <path d="M500 255 841.25 450 500 645 158.75 450Z" />
-                </clipPath>
-                <clipPath id="ground-shadow-clip">
-                  <path d="M482.5 140Q500 130 517.5 140L955 390Q972.5 400 955 410L517.5 660Q500 670 482.5 660L45 410Q27.5 400 45 390Z" />
-                </clipPath>
-              </defs>
-              <g class="garden-distant-scenery" data-scene-part="distant-scenery" opacity=".56" clip-path="url(#distant-outside-clip)">
-                <g data-scene-part="scenery-back-left">
-                  <path d="M54 271Q82 247 114 255Q150 221 186 247Q222 228 251 260Q270 261 294 285H54Z" fill="url(#distant-hill-fade)" />
-                  <path d="M112 247Q118 226 144 233Q165 214 185 233Q208 229 218 250" fill="none" stroke="#bdcdb0" stroke-width="2" stroke-linecap="round" />
-                  <path d="M144 194Q146 220 143 246M144 218 133 207M145 207 154 195" fill="none" stroke="#b3b995" stroke-width="5" stroke-linecap="round" />
-                  <path d="M119 182C109 166 120 140 137 142C143 124 166 133 168 151C190 159 182 185 168 190C162 208 135 208 129 192C124 192 119 188 119 182Z" fill="url(#scenery-leaf)" />
-                  <path d="M122 164Q123 145 139 148Q147 136 157 145M128 183Q143 191 155 183" fill="none" stroke="#e2e8cb" stroke-width="4" stroke-linecap="round" />
-                  <path d="M203 208 203 244" fill="none" stroke="#b7be9d" stroke-width="4" stroke-linecap="round" />
-                  <path d="M183 199C175 183 187 167 199 171C210 156 228 171 224 185C239 197 224 218 212 215C200 225 183 214 183 199Z" fill="#bdceb1" />
-                  <path d="M188 189Q192 177 202 180M209 201q8 1 12-7" fill="none" stroke="#e1e8cd" stroke-width="3" stroke-linecap="round" />
-                  <path d="M90 263Q86 252 97 248Q97 235 111 237Q117 224 129 235Q145 233 146 248Q160 255 150 265Z" fill="#bdcaa6" />
-                  <path d="M93 249q9-6 17-1m12-8q8 1 11 7" fill="none" stroke="#e1e6c9" stroke-width="2" stroke-linecap="round" />
-                  <path d="M151 244q18-5 35 2m-72 23q17 3 28 0" fill="none" stroke="#c8cbb5" stroke-width="2" stroke-linecap="round" />
-                  <g fill="#dfd4a3">
-                    <circle cx="101" cy="244" r="2.5" /><circle cx="115" cy="250" r="2" /><circle cx="129" cy="241" r="2.5" />
-                  </g>
-                  <path d="M80 262q-2-11-7-15m7 15 5-12m153 16 3-13m-3 13 9-9" fill="none" stroke="#b6c4a3" stroke-width="2" stroke-linecap="round" />
-                </g>
-                <g data-scene-part="scenery-back-right">
-                  <path d="M718 280Q752 247 784 197Q792 183 803 200L833 231Q854 183 874 161Q884 151 895 172Q922 215 961 266L978 285Z" fill="url(#distant-hill-fade)" />
-                  <path d="M743 280Q778 229 800 240Q824 259 843 226Q859 204 878 220Q922 249 949 282Z" fill="#c8d5bd" opacity=".65" />
-                  <path d="M873 126q2-10 13-10q5-14 18-8q8 1 10 11q13-1 14 9Z" fill="#fffdf0" opacity=".8" />
-                  <path d="M752 270Q781 248 805 253Q829 226 853 246Q880 227 900 250Q927 244 953 276" fill="none" stroke="#b9cbb1" stroke-width="2" stroke-linecap="round" />
-                  <path d="m789 207 12 7 7-7m61-27 12 10 11-4" fill="none" stroke="#e1e6d3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M887 264v-35m31 43v-30" fill="none" stroke="#b4bda1" stroke-width="3" stroke-linecap="round" />
-                  <path d="m887 206-17 30h9l-12 19h40l-12-19h9Zm31 19-13 24h7l-9 15h31l-9-15h7Z" fill="#a7bfa6" />
-                  <path d="m887 218-6 12m37 6-5 10" fill="none" stroke="#dce5cd" stroke-width="2" stroke-linecap="round" />
-                  <path d="M908 253q-4-11-10-13m10 13 2-17m-2 17 9-8M942 270l-1-11m1 11 6-8" fill="none" stroke="#b2c2a1" stroke-width="2" stroke-linecap="round" />
-                </g>
-                <g data-scene-part="scenery-front-left">
-                  <path d="M59 631Q74 594 109 598Q142 575 178 594Q206 607 218 637Q186 661 138 662Q89 658 59 631Z" fill="#e1e7cd" opacity=".65" />
-                  <path d="M72 645Q105 601 144 584Q197 560 236 516" fill="none" stroke="#c7cbb4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 10" />
-                  <path d="m111 604 7-4 8 2-5 5-9 1Zm42-26 8-4 8 3-6 4-8 1Zm45-34 7-4 7 2-4 5-8 1Z" fill="#c9c5af" />
-                  <path d="M73 624q-4-18-12-23m12 23 1-23m-1 23 10-15M130 654q-3-17-11-23m11 23 5-25m-5 25 13-13M207 590q-3-13-9-17m9 17 4-19m-4 19 10-10" fill="none" stroke="#b1c3a0" stroke-width="2.5" stroke-linecap="round" />
-                  <path d="M117 643q-9-10-12-4t12 4m23-2q8-11 11-5t-11 5M66 615q-8-8-9-3t9 3" fill="#bccbac" />
-                  <g stroke-linejoin="round">
-                    <path d="m83 592 25-13 28 14-25 14Z" fill="#e1cfaa" stroke="#beab86" stroke-width="1.5" />
-                    <path d="m83 592 28 15v22l-28-15Z" fill="#cfbb92" /><path d="m111 607 25-14v22l-25 14Z" fill="#bfa981" />
-                    <path d="m89 600 16 9m-16-2 16 9m12-6 13-7m-13 14 13-7" fill="none" stroke="#eadbb9" stroke-width="1.5" />
-                    <path d="M98 590v-10q0-8 8-4l12 6q6 3 6 9v5" fill="none" stroke="#b6a27c" stroke-width="3" stroke-linecap="round" />
-                    <path d="m94 591 9-11 9 5-7 12Z" fill="#f2edda" /><path d="m105 597 9-14 9 5-6 13Z" fill="#c4d4ae" />
-                  </g>
-                  <path d="m161 631 2-27m-2 27-16-17m16 17 15-15m-14 5-12-18m12 18 13-20" fill="none" stroke="#a4bc92" stroke-width="2" stroke-linecap="round" />
-                  <path d="M145 614q-12-9-10-14q7-2 10 14m31 2q13-6 11-12q-8-3-11 12m-26-13q-6-14-1-15q6 2 1 15m25-2q5-13 11-11q2 7-11 11" fill="#adbf98" />
-                  <g fill="#fffdf0" stroke="#ded7b8" stroke-width=".7">
-                    <path d="M193 622q-6-6-1-8q4-1 4 4q5-4 7 0q1 4-4 4q3 5-1 6q-5 0-5-6Z" />
-                    <path d="M77 648q-4-4-1-6q3-1 3 3q4-2 5 1q0 3-3 3q1 3-2 4q-3-1-2-5Z" />
-                  </g>
-                  <circle cx="196" cy="621" r="1.8" fill="#d9bd79" /><circle cx="79" cy="648" r="1.4" fill="#d9bd79" />
-                </g>
-                <g data-scene-part="scenery-front-right">
-                  <path d="M788 632Q806 601 835 606Q860 590 893 599Q929 600 944 628Q917 648 878 658Q826 657 788 632Z" fill="#e1e7cd" opacity=".65" />
-                  <path d="M934 643Q904 604 869 583Q824 558 787 518" fill="none" stroke="#c7cbb4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 11" />
-                  <path d="m879 592 7-4 9 3-5 5-9-1Zm-47-34 7-4 7 2-4 5-8 1Z" fill="#c9c5af" />
-                  <path d="M925 608q-3-15-10-20m10 20 4-22m-4 22 11-12M864 652q-3-18-11-25m11 25 2-27m-2 27 12-16M794 574q-3-12-9-16m9 16 4-18m-4 18 9-9" fill="none" stroke="#b1c3a0" stroke-width="2.5" stroke-linecap="round" />
-                  <path d="M854 640q-8-10-12-5t12 5m21-1q8-11 11-5t-11 5M934 603q8-8 10-3t-10 3" fill="#bccbac" />
-                  <path d="M858 618q-7-15 4-20q-2-15 11-17q12-11 21 1q16-1 17 13q15 4 8 20q-26 13-61 3Z" fill="#bfcea8" />
-                  <path d="m866 604 8-7m12-5 7 5m4 12 10-5" fill="none" stroke="#e6ead1" stroke-width="3" stroke-linecap="round" />
-                  <g fill="#dbcca0"><circle cx="869" cy="608" r="2.3" /><circle cx="887" cy="596" r="2" /><circle cx="902" cy="610" r="2.5" /></g>
-                  <path d="m820 632 9-6 13 3 2 7-16 3Zm83 11 10-6 13 2 4 6-15 5Z" fill="#d8d4bd" stroke="#c2c7ad" stroke-width="1" />
-                  <path d="m826 631 9-1m77 12 8-1" fill="none" stroke="#f3efdb" stroke-width="2" stroke-linecap="round" />
-                  <path d="m832 616-2-18m2 18 7-16m-7 16-9-10" fill="none" stroke="#a8bd96" stroke-width="2" stroke-linecap="round" />
-                  <g fill="#e5d4af"><circle cx="828" cy="596" r="3" /><circle cx="840" cy="599" r="2.5" /></g>
-                </g>
-              </g>
-              <ellipse
-                cx="500"
-                cy="674"
-                rx="350"
-                ry="42"
-                fill="#506d3a"
-                opacity=".06"
-              />
-              <!-- The two front faces share the exact grass-edge curves. Their lower
-                   edges repeat those curves translated down by 25 scene units. -->
-              <path
-                data-scene-part="island-left-face"
-                d="M36.25 400Q36.25 405 45 410L482.5 660Q491.25 665 500 665L500 690Q491.25 690 482.5 685L45 435Q36.25 430 36.25 425Z"
-                fill="url(#island-left)"
-              />
-              <path
-                data-scene-part="island-right-face"
-                d="M500 665Q508.75 665 517.5 660L955 410Q963.75 405 963.75 400L963.75 425Q963.75 430 955 435L517.5 685Q508.75 690 500 690Z"
-                fill="url(#island-right)"
-              />
-              <path
-                data-scene-part="grass-surface"
-                d="M482.5 140Q500 130 517.5 140L955 390Q972.5 400 955 410L517.5 660Q500 670 482.5 660L45 410Q27.5 400 45 390Z"
-                fill="url(#grass-top)"
-                stroke="#adc58c"
-                stroke-width="3"
-              />
-              <path
-                data-scene-part="grass-back-rim"
-                d="M62.5 390 482.5 150Q500 140 517.5 150L937.5 390"
-                fill="none"
-                stroke="#e9f0d4"
-                stroke-width="3"
-                stroke-linecap="round"
-                opacity=".55"
-              />
-              <!-- The island, flowerbed and plots share GardenLayout.GEOMETRY (45 / 78.75).
-                   The wooden border stands alone: no path passes beneath its front tip. -->
-              <path
-                data-scene-part="flowerbed-border"
-                d="M500 250 850 450 500 650 150 450Z"
-                fill="#c9b68d"
-                stroke="#b4a17b"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-              <path
-                data-scene-part="flowerbed-soil"
-                d="M500 255 841.25 450 500 645 158.75 450Z"
-                fill="#bfd19d"
-                stroke="#e2dfbb"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-              <path
-                data-scene-part="flowerbed-grid"
-                d="M552.5 285 211.25 480M631.25 330 290 525M710 375 368.75 570M788.75 420 447.5 615M447.5 285 788.75 480M368.75 330 710 525M290 375 631.25 570M211.25 420 552.5 615"
-                fill="none"
-                stroke="#aec58d"
-                stroke-width="1.5"
-                opacity=".55"
-                clip-path="url(#flowerbed-grid-clip)"
-              />
-              <g data-scene-part="swing-frame-shadow" class="scene-shadow" fill="#607956" clip-path="url(#ground-shadow-clip)">
-                <ellipse data-foot="left-front" cx="166.559" cy="330.338" rx="6" ry="2.1" opacity=".16" />
-                <ellipse data-foot="left-back" cx="198.460" cy="313.779" rx="5.6" ry="2.1" opacity=".16" />
-                <ellipse data-foot="right-front" cx="255.443" cy="342.514" rx="5.6" ry="2.1" opacity=".16" />
-                <ellipse data-foot="right-back" cx="287.344" cy="323.032" rx="5.6" ry="2.1" opacity=".16" />
-              </g>
-              <g data-scene-part="pond" transform="matrix(.8 0 0 .8 165.8 65.8)">
-              <ellipse data-scene-part="pond-shadow" class="scene-shadow" cx="749" cy="330" rx="78" ry="34" fill="#7f9c80" opacity=".22" />
-              <ellipse data-scene-part="pond-rim" cx="749" cy="325" rx="70" ry="29" fill="#e5e9d4" />
-              <ellipse
-                data-scene-part="pond-water"
-                cx="749"
-                cy="324"
-                rx="62"
-                ry="23"
-                fill="url(#pond-water)"
-              />
-              <g class="pond-water-details" clip-path="url(#pond-water-surface-clip)">
-              <path
-                class="pond-reflection"
-                d="M702 320Q724 310 748 315M754 336Q781 340 797 328"
-                fill="none"
-                stroke="#e5f6ee"
-                stroke-width="4"
-                stroke-linecap="round"
-                opacity=".8"
-              />
-              <ellipse class="pond-ripple" cx="730" cy="329" rx="15" ry="5" fill="none" stroke="#e0f1e7" stroke-width="1.5" opacity=".35" />
-              <ellipse class="pond-ripple" cx="774" cy="319" rx="11" ry="4" fill="none" stroke="#e0f1e7" stroke-width="1.5" opacity=".3" />
-              <g class="pond-leaf-a" stroke-linejoin="round">
-                <path d="M720 327C706 317 705 311 716 308C727 305 741 312 740 318L725 317Z" fill="#90b58b" stroke="#7fa680" stroke-width="1.5" />
-                <path d="M716 312 730 316" fill="none" stroke="#c5ddad" stroke-width="2" stroke-linecap="round" />
-              </g>
-              <g class="pond-leaf-b" stroke-linejoin="round">
-                <path d="M771 324C759 316 761 310 773 310C786 309 795 315 788 322L777 317Z" fill="#a1c597" stroke="#88af84" stroke-width="1.5" />
-                <path d="M770 314 783 317" fill="none" stroke="#c5ddad" stroke-width="2" stroke-linecap="round" />
-              </g>
-              </g>
-              <g data-scene-part="pond-leaves" stroke-linejoin="round">
-                <path d="M816 317Q810 301 817 286M816 317Q821 298 827 296M816 317Q806 307 804 296" fill="none" stroke="#89ab7e" stroke-width="3" stroke-linecap="round" />
-                <ellipse cx="819" cy="291" rx="3" ry="8" fill="#b9bd82" transform="rotate(12 819 291)" />
-                <path d="M691 310Q688 299 693 292M691 310Q699 302 701 297" fill="none" stroke="#91b18b" stroke-width="2.5" stroke-linecap="round" />
-              </g>
-              <ellipse cx="702" cy="349" rx="15" ry="8" fill="#b7c1a8" />
-              <ellipse cx="799" cy="319" rx="19" ry="10" fill="#b8c3ae" />
-              <ellipse cx="808" cy="340" rx="12" ry="7" fill="#ced4bf" />
-              <g fill="#86a274"><ellipse cx="798" cy="316" rx="6" ry="3" /><ellipse cx="807" cy="338" rx="4" ry="2" /></g>
-              </g>
-              <g
-                data-scene-part="back-fence"
-                transform="matrix(.8 -0.45714285714285713 0 .8 355 245)"
-                fill="#f5f0db"
-                stroke="#c3c8a6"
-                stroke-width="2"
-                stroke-linejoin="round"
-              >
-                <path d="M-9 0V-40L0-46 9-40V0Z" />
-                <path d="M40 0V-40L49-46 58-40V0Z" />
-                <path d="M89 0V-40L98-46 107-40V0Z" />
-                <path
-                  d="M0-34H98V-26H0ZM0-15H98V-7H0Z"
-                />
-              </g>
-              <g stroke="#92ae77" stroke-width="4" stroke-linecap="round">
-                <path
-                  d="m143 424-4-12m4 12 7-9M574 640l-1-13m1 13 7-10M872 397l-3-11m3 11 6-8M352 579l-3-10m3 10 5-8"
-                />
-              </g>
-              <g data-scene-part="side-stepping-stones" stroke="#d6c9a8" stroke-width="1.5">
-                <ellipse cx="132" cy="402" rx="8.8" ry="4" fill="#f7edcf" transform="rotate(25 132 402)" />
-                <ellipse cx="149" cy="416" rx="9.6" ry="4" fill="#ece3c5" transform="rotate(25 149 416)" />
-                <ellipse cx="166" cy="430" rx="8.8" ry="4" fill="#f7edcf" transform="rotate(25 166 430)" />
-                <ellipse cx="868" cy="402" rx="8.8" ry="4" fill="#f7edcf" transform="rotate(-25 868 402)" />
-                <ellipse cx="851" cy="416" rx="9.6" ry="4" fill="#ece3c5" transform="rotate(-25 851 416)" />
-                <ellipse cx="834" cy="430" rx="8.8" ry="4" fill="#f7edcf" transform="rotate(-25 834 430)" />
-              </g>
-              <g data-scene-part="watering-can" transform="matrix(.8 0 0 .8 -3.2 75.2)" stroke="#8ea99c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-                <ellipse data-scene-part="watering-can-shadow" class="scene-shadow" cx="171" cy="375" rx="18" ry="4" fill="#607956" opacity=".13" stroke="none" />
-                <path d="M152 345C139 332 139 356 150 362" fill="none" stroke="#96b9ae" stroke-width="6" />
-                <path d="M173 349 187 337 192 341 177 361Z" fill="#bad5c7" />
-                <ellipse cx="190" cy="338" rx="6" ry="3" fill="#d2e3d1" transform="rotate(-34 190 338)" />
-                <path d="M149 343 177 343 179 366Q164 376 149 366Z" fill="#b9d4c6" />
-                <ellipse cx="163" cy="343" rx="14" ry="5" fill="#d6e7d5" />
-                <ellipse cx="163" cy="343" rx="8" ry="2.5" fill="#99b8a7" stroke="none" />
-                <path d="M157 355Q163 350 169 355M159 362Q164 365 169 361" fill="none" stroke="#e3eee0" stroke-width="2" />
-              </g>
-              <g data-scene-part="little-sign" transform="matrix(.8 0 0 .8 142.6 11.6)" stroke-linejoin="round" stroke-linecap="round">
-                <ellipse data-scene-part="little-sign-shadow" class="scene-shadow" cx="617" cy="306" rx="27" ry="7" fill="#607956" opacity=".15" />
-                <path d="M603 259 603 298" stroke="#b49a72" stroke-width="7" />
-                <path d="M572 230 631 237 631 265 572 258Z" fill="#d7bf91" stroke="#b7a078" stroke-width="2" />
-                <path d="M577 235 626 241M577 253 626 260" fill="none" stroke="#eddbb4" stroke-width="2" />
-                <path d="M600 253Q586 242 592 240Q601 236 604 250M601 253Q610 237 617 245Q620 251 603 253" fill="#a5b481" stroke="#9ca877" stroke-width="1" />
-              </g>
-              <g data-scene-part="moss-and-grass" stroke-linecap="round">
-                <path d="M120 420q-3-11-8-13m8 13 2-15m-2 15 7-8M566 624q-2-11-6-13m6 13 4-16m-4 16 9-9M849 426q-2-12-8-16m8 16 1-17m-1 17 8-9M643 296q-2-10-7-13m7 13 3-13" fill="none" stroke="#91ac78" stroke-width="3" />
-                <g fill="#dce8bd"><ellipse cx="133" cy="423" rx="2.5" ry="1.5" /><ellipse cx="572" cy="625" rx="3" ry="1.5" /><ellipse cx="835" cy="422" rx="2.5" ry="1.5" /></g>
-              </g>
-              <g class="theme-prop-shadows" data-scene-part="theme-prop-shadows" clip-path="url(#ground-shadow-clip)" opacity=".16">
-                <ellipse cx="227" cy="339" rx="53" ry="9" />
-                <ellipse data-slot="1" cx="665" cy="250" rx="36" ry="7" />
-                <ellipse cx="134" cy="382" rx="24" ry="5" />
-                <ellipse class="theme-blossom-shadow" cx="575" cy="212" rx="36" ry="7" />
-                <ellipse class="theme-ornament-shadow" cx="690" cy="261" rx="25" ry="5" />
-              </g>
-            </svg>
-            <div class="theme-props" aria-hidden="true"><span class="theme-prop" data-slot="0"></span><span class="theme-prop" data-slot="1"></span><span class="theme-prop" data-slot="2"></span></div>
-            <div id="garden-ambience" class="garden-ambience" data-enabled="false" data-running="false" aria-hidden="true">
-              <div class="ambience-swing">
-                <span class="ambience-swing-shadow"></span>
-                <span class="ambience-swing-frame"></span>
-                <span class="ambience-swing-seat"></span>
-              </div>
-              <div class="ambience-bird" data-visiting="false">
-                <span class="flight-shadow-plane"><span class="visitor-flight ground-flight"><span class="flight-shadow"></span></span></span>
-                <span class="visitor-flight"><span class="visitor-art bird-art"></span></span>
-              </div>
-              <div class="ambience-butterfly" data-visiting="false">
-                <span class="flight-shadow-plane"><span class="visitor-flight ground-flight"><span class="flight-shadow"></span></span></span>
-                <span class="visitor-flight"><span class="visitor-art butterfly-art"></span></span>
-              </div>
+          <fieldset>
+            <legend>什么时候长</legend>
+            <div id="rules" class="rules"></div>
+            <div class="rule-tools">
+              <button id="add-rule" class="button plain" type="button">再加一条</button>
+              <button id="refresh-catalogs" class="button plain" type="button">刷新分类</button>
+              <span id="catalog-status" class="hint" role="status"></span>
             </div>
-            <div
-              id="garden-grid"
-              class="garden-plants"
-              role="group"
-              aria-label="已开花的植物，点击展开详情"
-            ></div>
+          </fieldset>
+          <div class="field">
+            <label for="plant-name-input">名字</label>
+            <div class="name-input"><input id="plant-name-input" name="plantName" maxlength="40" required placeholder="比如：读论文" autocomplete="off" /><button id="recommend-name" class="button" type="button">随机起一个</button></div>
+            <span id="name-recommendation" class="visually-hidden" role="status" aria-live="polite"></span>
           </div>
-          </div>
-          <div id="garden-empty-row" class="garden-empty-row">
-          <p id="garden-empty" class="garden-scene-caption">
-            第一朵花会种在这里。完成当前盆栽，它就会留在这座花园里。
-          </p>
-          <button id="garden-start" class="button quiet small" type="button">
-            去看看当前盆栽
-          </button>
-          </div>
-          <div class="garden-toolbar">
-            <nav
-              id="garden-pagination"
-              class="garden-pagination"
-              aria-label="切换花园"
-              hidden
-            >
-              <button id="garden-prev" class="button quiet small" type="button">
-                上一座</button
-              ><span id="garden-page-label" class="subtle"></span
-              ><button id="garden-next" class="button quiet small" type="button">
-                下一座
-              </button>
-            </nav>
-            <p id="garden-interaction-hint" class="garden-scene-caption" hidden>
-              点击一朵花，看看它留下的时间。
-            </p>
-          </div>
-        </section>
-        <section class="card garden-browser" aria-label="选择花园">
-          <div class="garden-browser-heading">
-            <div>
-              <h2 title="每座花园最多 25 株，种满后继续分园；花朵按开花日期归入当周（周一至周日）。">花园相册</h2>
-              <span id="garden-collection-total" class="subtle"></span>
+          <details class="fold"><summary>更多</summary>
+            <label class="field" for="plant-task-note"><span>备注</span><textarea id="plant-task-note" maxlength="280" rows="2" placeholder="比如：读完第三章"></textarea></label>
+            <div class="rows">
+              <label class="row" for="penalty-enabled"><span class="row-label">切走太久扣进度</span><input id="penalty-enabled" class="switch" type="checkbox" /></label>
+              <div id="penalty-options" class="penalty" hidden>
+                <div class="row"><label class="row-label" for="penalty-kind">怎么扣</label><select id="penalty-kind"><option value="percent">按百分比</option><option value="minutes">按分钟</option></select></div>
+                <div class="row"><label id="penalty-amount-label" class="row-label" for="penalty-amount">每次扣（%）</label><input id="penalty-amount" type="number" min="1" max="100" step="1" value="10" /></div>
+                <div class="row"><label class="row-label" for="penalty-grace">切走多少秒后扣</label><input id="penalty-grace" type="number" min="0" max="300" step="1" value="30" /></div>
+              </div>
+              <div id="plant-notification-slot"></div>
             </div>
-            <div class="garden-mode-toggle" role="group" aria-label="相册展示范围">
+            <details class="fold"><summary>存成方案 <span id="plan-count" class="hint"></span></summary>
+              <label class="field" for="plan-name"><span>方案名</span><input id="plan-name" maxlength="40" placeholder="比如：读论文" autocomplete="off" /></label>
+              <p id="plan-summary" class="hint pre"></p>
+              <div class="buttons">
+                <button id="plan-save" class="button" type="button">存成新方案</button>
+                <button id="plan-update" class="button" type="button" disabled>更新这个方案</button>
+                <button id="plan-delete" class="button danger-text" type="button" disabled>删掉</button>
+              </div>
+              <div id="plan-delete-confirm" class="confirm" hidden><p>删掉这个方案？</p><div class="buttons"><button id="plan-delete-yes" class="button danger" type="button">删掉</button><button id="plan-delete-no" class="button" type="button">不删</button></div></div>
+            </details>
+          </details>
+        </form>
+        <footer class="panel-foot"><button id="confirm-plant" class="button primary wide" type="button">种下</button></footer>
+      </section>
+
+      <section id="panel-pot" class="panel" aria-label="正在养的花" hidden>
+        <header class="panel-head">
+          <button class="icon-button" type="button" data-close title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <h2>正在养的花</h2>
+        </header>
+        <div class="panel-body">
+          <div class="pot-large"><div id="detail-sprite" class="plant-sprite" aria-hidden="true"></div></div>
+          <p id="progress-next" class="pot-next"></p>
+          <p id="progress-time" class="hint center"></p>
+          <div class="rows">
+            <div class="row"><span class="row-label">名字</span><span id="detail-name" class="row-value"></span><button id="rename-active" class="button plain" type="button">改</button></div>
+            <div class="row"><span class="row-label">什么时候长</span><span id="active-rules" class="row-value"></span><button id="edit-rules" class="button plain" type="button">改</button></div>
+            <div class="row"><span class="row-label">切走以后</span><span id="penalty-summary" class="row-value"></span></div>
+            <div class="row"><span class="row-label">备注</span><span id="active-task-note" class="row-value"></span><button id="note-active" class="button plain" type="button">写</button></div>
+            <div class="row"><span class="row-label">哪天种的</span><span id="planted-at" class="row-value"></span></div>
+            <div id="active-notification-slot"></div>
+          </div>
+          <details id="growth-explanation" class="fold"><summary id="growth-explanation-title">为什么没长</summary>
+            <p id="growth-hint"></p>
+            <dl id="growth-observation" class="facts"></dl>
+            <p id="growth-advice" class="hint"></p>
+          </details>
+          <button id="delete-active" class="button danger-text" type="button">拔掉这盆</button>
+        </div>
+      </section>
+
+      <section id="rules-edit-panel" class="panel" aria-label="什么时候长" hidden>
+        <header class="panel-head"><button id="cancel-rules-edit" class="icon-button" type="button" title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><h2>什么时候长</h2></header>
+        <div class="panel-body">
+          <form id="rules-edit-form" novalidate>
+            <div id="edit-rules-list" class="rules"></div>
+            <div class="rule-tools">
+              <button id="add-edit-rule" class="button plain" type="button">再加一条</button>
+              <button id="refresh-edit-catalogs" class="button plain" type="button">刷新分类</button>
+              <span id="edit-catalog-status" class="hint" role="status"></span>
+            </div>
+            </form>
+        </div>
+        <footer class="panel-foot"><button id="save-rules-edit" class="button primary wide" type="button">保存</button></footer>
+      </section>
+
+      <section id="panel-album" class="panel" aria-label="相册" hidden>
+        <header class="panel-head">
+          <button class="icon-button" type="button" data-close title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <h2>相册</h2>
+        </header>
+        <div class="panel-body">
+          <div class="album-top">
+            <span id="garden-collection-total" class="album-total"></span>
+            <div class="segments" role="group" aria-label="看哪些花园">
               <button id="garden-mode-week" type="button" aria-pressed="true">按周</button>
               <button id="garden-mode-all" type="button" aria-pressed="false">全部</button>
             </div>
           </div>
-          <div id="garden-album-layout" class="garden-album-layout" data-mode="week">
-          <section id="garden-week-browser" class="garden-week-browser" aria-label="按周选择花园">
-            <div class="garden-week-heading">
-              <span></span>
-              <button id="garden-this-week" class="button quiet small" type="button">回到本周</button>
-            </div>
-            <ol id="garden-week-list" class="garden-week-list" aria-label="每周相册，从早到晚"></ol>
-            <nav id="garden-week-navigation" class="album-week-navigation" aria-label="更多周相册" hidden>
-              <button id="garden-week-prev" class="button quiet small" type="button">上一页</button>
-              <span id="garden-week-range" class="subtle"></span>
-              <button id="garden-week-next" class="button quiet small" type="button">下一页</button>
-            </nav>
-            <div class="week-locate"><label for="garden-week-date">日期直达</label><input id="garden-week-date" type="date" min="1970-01-01" max="9999-12-31" aria-label="选择日期定位到所在周"><button id="garden-week-locate" class="button quiet small" type="button">查看</button></div>
-          </section>
-          <div id="garden-album-home">
-            <div id="garden-album-panel" class="garden-album-panel">
-              <p id="garden-album-context" class="album-context" role="status"></p>
-              <section id="week-review" aria-labelledby="week-review-title">
-                <div class="review-heading"><h3 id="week-review-title" title="按开花日期归周，跨周生长的花计入开花那一周。">这一周的回顾</h3></div>
-                <dl id="week-review-stats" class="week-review-stats"></dl>
-                <div id="week-review-species" class="review-species" aria-label="开花品种分布"></div>
-              </section>
-              <div id="garden-album" class="garden-album" role="group" aria-label="不同花园，选择后查看全景" hidden></div>
-              <nav id="garden-album-navigation" class="garden-album-navigation" aria-label="更多花园" hidden>
-                <button id="garden-album-prev" class="button quiet small" type="button">前一组花园</button>
-                <span id="garden-album-range" class="subtle"></span>
-                <button id="garden-album-next" class="button quiet small" type="button">后一组花园</button>
+          <div id="garden-album-layout" data-mode="week">
+            <section id="garden-week-browser" aria-label="每周的花园">
+              <ol id="garden-week-list" class="week-list" aria-label="旧的在前"></ol>
+              <nav id="garden-week-navigation" class="pager" aria-label="看更多周" hidden>
+                <button id="garden-week-prev" class="icon-button" type="button" aria-label="更早"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+                <span id="garden-week-range"></span>
+                <button id="garden-week-next" class="icon-button" type="button" aria-label="更晚"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
               </nav>
-              <div id="garden-jump-control" class="garden-jump" hidden>
-                <label for="garden-jump">前往第</label>
-                <input id="garden-jump" type="number" min="1" step="1" inputmode="numeric" aria-label="花园序号" required>
-                <span>座</span>
-                <button id="garden-jump-confirm" class="button quiet small" type="button">查看</button>
-              </div>
+              <div class="row date-row"><label class="row-label" for="garden-week-date">找某一天</label><input id="garden-week-date" type="date" min="1970-01-01" max="9999-12-31" /><button id="garden-week-locate" class="button" type="button">去看</button><button id="garden-this-week" class="button plain" type="button">回本周</button></div>
+            </section>
+            <div id="garden-album-panel">
+              <section id="week-review" aria-labelledby="week-review-title">
+                <h3 id="week-review-title">这一周</h3>
+                <p id="garden-album-context" class="visually-hidden" role="status"></p>
+                <dl id="week-review-stats" class="stats"></dl>
+                <div id="week-review-species" class="review-species" aria-label="各种花的数量"></div>
+              </section>
+              <div id="garden-album" class="garden-album" role="group" aria-label="每一座花园" hidden></div>
+              <nav id="garden-album-navigation" class="pager" aria-label="更多花园" hidden>
+                <button id="garden-album-prev" class="icon-button" type="button" aria-label="前一组"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+                <span id="garden-album-range"></span>
+                <button id="garden-album-next" class="icon-button" type="button" aria-label="后一组"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+              </nav>
+              <div id="garden-jump-control" class="row" hidden><label class="row-label" for="garden-jump">去第几座</label><input id="garden-jump" type="number" min="1" step="1" inputmode="numeric" required /><button id="garden-jump-confirm" class="button" type="button">去看</button></div>
             </div>
           </div>
-          </div>
-        </section>
-        <details id="collection-settings" class="card collection-settings">
-          <summary>收藏成就与主题<span id="collection-summary" class="collection-summary"></span></summary>
-          <section class="focus-statistics" aria-labelledby="focus-statistics-title">
-            <div class="focus-statistics-heading"><h3 id="focus-statistics-title" title="统计养花且符合规则时的有效生长时间。最多单列 24 个分类，之后的新分类汇总为「其他」。">有效生长记录</h3><span id="focus-statistics-since" class="count-pill"></span></div>
-            <dl id="focus-statistics-summary" class="focus-statistics-summary"></dl>
-            <div id="focus-distribution-bar" class="focus-distribution-bar" aria-hidden="true"></div>
-            <p id="focus-distribution-empty" class="note-privacy">获得有效生长时间后，这里会显示分类比例。</p>
-            <ul id="focus-distribution-preview" class="focus-distribution-list"></ul>
-            <details id="focus-distribution-more" hidden><summary>查看其余分类</summary><ul id="focus-distribution-rest" class="focus-distribution-list"></ul></details>
-          </section>
-          <div class="hidden-collection" title="每次开花有 5% 概率遇见隐藏配色。">
-            <span class="hidden-collection-label">✧ 梦色收藏</span>
-            <span id="hidden-collection-pips" class="hidden-collection-pips"></span>
-            <span id="hidden-collection-status" class="count-pill"></span>
-          </div>
-          <div id="achievement-filters" class="achievement-filters" role="group" aria-label="筛选成就">
-            <button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="blooms" aria-pressed="false">株数里程碑</button><button type="button" data-filter="species" aria-pressed="false">品种收藏</button><button type="button" data-filter="hidden" aria-pressed="false">隐藏收藏</button><button type="button" data-filter="focus" aria-pressed="false">生长记录</button><button type="button" data-filter="earned" aria-pressed="false">已获得</button>
-          </div>
-          <div class="metal-legend" title="点击查看各级条件与日期。徽章分白、蓝、紫、金、彩五档，整组达成后卡片会变成淡黄色。" aria-hidden="true">
-            <i data-metal="white"></i><i data-metal="blue"></i><i data-metal="purple"></i><i data-metal="gold"></i><i data-metal="rainbow"></i><span class="metal-legend-complete"></span>
-          </div>
-          <div id="achievement-list" class="achievement-list" aria-label="收藏成就"></div>
-          <p id="achievement-empty" class="achievement-empty" hidden>还没有符合筛选的成就，先从一朵花开始吧。</p>
-          <h3 class="theme-heading">给花园换个心情</h3>
-          <div id="theme-options" class="theme-options" role="group" aria-label="选择花园主题"></div>
-        </details>
+        </div>
       </section>
 
-      <aside id="achievement-drawer" class="flower-drawer" role="dialog" aria-modal="false" aria-labelledby="achievement-detail-title" tabindex="-1" hidden>
-        <div class="flower-drawer-heading"><p class="eyebrow">花园成就</p><button id="achievement-close" class="button quiet small" type="button">关闭</button></div>
-        <div id="achievement-details" class="flower-drawer-scroll"></div>
-      </aside>
-
-      <aside id="flower-drawer" class="flower-drawer" role="dialog" aria-modal="false" aria-labelledby="flower-detail-title" tabindex="-1" hidden>
-        <div class="flower-drawer-heading">
-          <p class="eyebrow">花园里的这一朵</p>
-          <button id="flower-drawer-close" class="button quiet small" type="button" aria-label="关闭花朵详情">关闭</button>
+      <section id="panel-achievements" class="panel" aria-label="成就" hidden>
+        <header class="panel-head">
+          <button class="icon-button" type="button" data-close title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <h2>成就</h2><span id="collection-summary" class="panel-note"></span>
+        </header>
+        <div class="panel-body">
+          <section aria-labelledby="yard-title">
+            <h3 id="yard-title">院子里的东西 <span id="yard-next" class="hint"></span></h3>
+            <ol id="yard-items" class="yard-row"></ol>
+          </section>
+          <section class="rare">
+            <h3>异色花 <span class="hint">每朵有 5% 的概率</span></h3>
+            <div id="hidden-collection-pips" class="rare-row"></div>
+          </section>
+          <section aria-labelledby="focus-statistics-title">
+            <h3 id="focus-statistics-title">养花的时间 <span id="focus-statistics-since" class="hint"></span></h3>
+            <dl id="focus-statistics-summary" class="stats"></dl>
+            <div id="focus-distribution-bar" class="share-bar" aria-hidden="true"></div>
+            <p id="focus-distribution-empty" class="hint">还没有记录</p>
+            <ul id="focus-distribution-preview" class="share-list"></ul>
+            <details id="focus-distribution-more" class="fold" hidden><summary>其他分类</summary><ul id="focus-distribution-rest" class="share-list"></ul></details>
+          </section>
+          <div id="achievement-filters" class="filters" role="group" aria-label="筛选成就">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="blooms" aria-pressed="false">数量</button><button type="button" data-filter="species" aria-pressed="false">品种</button><button type="button" data-filter="hidden" aria-pressed="false">异色</button><button type="button" data-filter="focus" aria-pressed="false">时间</button><button type="button" data-filter="earned" aria-pressed="false">拿到的</button>
+          </div>
+          <div id="achievement-list" class="achievement-list" aria-label="成就"></div>
+          <p id="achievement-empty" class="hint" hidden>还没有这类成就</p>
         </div>
-        <div class="flower-drawer-scroll">
+        <aside id="achievement-drawer" class="sheet" role="dialog" aria-modal="false" aria-labelledby="achievement-detail-title" tabindex="-1" hidden>
+          <button id="achievement-close" class="icon-button sheet-close" type="button" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+          <div id="achievement-details" class="sheet-body"></div>
+        </aside>
+      </section>
+
+      <section id="panel-settings" class="panel" aria-label="设置" hidden>
+        <header class="panel-head">
+          <button class="icon-button" type="button" data-close title="返回" aria-label="返回"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <h2>设置</h2>
+        </header>
+        <div class="panel-body">
+          <h3>花园的样子</h3>
+          <div id="theme-options" class="theme-options" role="group" aria-label="花园的样子"></div>
+          <div class="rows">
+            <label class="row" for="garden-motion"><span class="row-label">动画</span><span id="garden-motion-hint" class="row-value"></span><input id="garden-motion" class="switch" type="checkbox" checked /></label>
+            <div class="row"><span class="row-label">颜色</span><div id="scheme-options" class="segments" role="group" aria-label="颜色"><button type="button" data-scheme="auto">跟随系统</button><button type="button" data-scheme="light">浅色</button><button type="button" data-scheme="dark">深色</button></div></div>
+            <div class="row"><label class="row-label" for="language">语言</label><select id="language"></select></div>
+            <label class="row" for="compact-toggle"><span class="row-label">只显示花盆</span><input id="compact-toggle" class="switch" type="checkbox" /></label>
+          </div>
+          <p id="connection" class="hint" data-fresh="false"></p>
+          <p class="hint">图是 AI 画的。数据都在这台电脑上。</p>
+        </div>
+      </section>
+
+      <div id="notification-settings" class="notification-settings" hidden>
+        <label class="row" for="notify"><span class="row-label">开花时通知我</span><input id="notify" class="switch" type="checkbox" checked /></label>
+        <label class="row" for="auto-replant"><span class="row-label">开花后接着种同一种</span><input id="auto-replant" class="switch" type="checkbox" /></label>
+        <label class="row" for="island" title="要 0.11.1 以上的 Backglance"><span class="row-label">在屏幕顶部的岛上显示</span><input id="island" class="switch" type="checkbox" checked /></label>
+      </div>
+
+      <aside id="flower-drawer" class="sheet" role="dialog" aria-modal="false" aria-labelledby="flower-detail-title" tabindex="-1" hidden>
+        <button id="flower-drawer-close" class="icon-button sheet-close" type="button" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+        <div class="sheet-body">
           <section id="flower-details" hidden></section>
           <div id="flower-drawer-actions"></div>
         </div>
       </aside>
 
-      <div id="bloom-reveal" class="bloom-reveal" hidden>
-        <div class="bloom-reveal-backdrop"></div>
-        <section class="bloom-reveal-card" role="dialog" aria-modal="false" aria-labelledby="bloom-reveal-title" aria-describedby="bloom-reveal-meta">
-          <p class="eyebrow">开花了</p>
-          <div class="bloom-reveal-stage" aria-hidden="true">
-            <span class="bloom-reveal-glow"></span>
-            <span class="bloom-reveal-petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="bloom-reveal-sparkles"><i>✧</i><i>✧</i><i>✧</i></span>
-            <div id="bloom-reveal-art" class="bloom-reveal-art"></div>
-          </div>
-          <h2 id="bloom-reveal-title"></h2>
-          <p id="bloom-reveal-variant" class="variant-badge" hidden></p>
-          <p id="bloom-reveal-meta" class="bloom-reveal-meta"></p>
-          <p id="bloom-reveal-next" class="bloom-reveal-next" hidden>下一盆已经种下，接着生长。</p>
-          <div class="bloom-reveal-actions">
-            <button id="bloom-reveal-garden" class="button primary" type="button">去花园看看</button>
-            <button id="bloom-reveal-close" class="button quiet" type="button">好的</button>
+      <div id="bloom-reveal" class="bloom" hidden>
+        <div class="bloom-backdrop"></div>
+        <section class="bloom-card" role="dialog" aria-modal="false" aria-labelledby="bloom-reveal-title" aria-describedby="bloom-reveal-meta">
+          <div id="bloom-reveal-art" class="bloom-art" aria-hidden="true"></div>
+          <h2>开花了</h2>
+          <p id="bloom-reveal-title" class="bloom-name"></p>
+          <p id="bloom-reveal-meta" class="hint"></p>
+          <p id="bloom-reveal-variant" class="rare-tag" hidden>异色，平均 20 朵才有 1 朵</p>
+          <p id="bloom-reveal-yard" class="rare-tag" hidden></p>
+          <p id="bloom-reveal-next" class="hint" hidden>下一盆已经种下了</p>
+          <div class="buttons center">
+            <button id="bloom-reveal-garden" class="button primary" type="button">去看看</button>
+            <button id="bloom-reveal-close" class="button" type="button">关闭</button>
           </div>
         </section>
       </div>
 
-      <div id="flower-action-home">
-      <section id="note-panel" class="card action-panel" aria-labelledby="note-title" hidden>
-        <h2 id="note-title">给花留一句记忆</h2>
-        <label class="field" for="note-input"><span>任务备注，可留空</span><textarea id="note-input" maxlength="280" rows="4"></textarea></label>
-        <p class="note-privacy">最多 280 个字符。</p>
-        <div class="action-row"><button id="note-save" class="button primary small" type="button">保存备注</button><button id="note-cancel" class="button quiet small" type="button">取消</button></div>
-      </section>
-      <section
-        id="rename-panel"
-        class="card action-panel"
-        aria-labelledby="rename-title"
-        hidden
-      >
-        <h2 id="rename-title">给这株植物换个名字</h2>
-        <label class="field" for="rename-input"
-          ><span>植物名称</span
-          ><input id="rename-input" maxlength="40" required autocomplete="off"
-        /></label>
-        <div class="action-row">
-          <button id="rename-save" class="button primary" type="button">
-            保存名字</button
-          ><button id="rename-cancel" class="button quiet" type="button">
-            取消
-          </button>
-        </div>
-      </section>
-      <section
-        id="delete-panel"
-        class="card action-panel"
-        aria-labelledby="delete-title"
-        hidden
-      >
-        <h2 id="delete-title">确认移除这株植物？</h2>
-        <p id="delete-message" class="hint"></p>
-        <div class="action-row">
-          <button id="delete-confirm" class="button danger" type="button">
-            确认移除</button
-          ><button id="delete-cancel" class="button quiet" type="button">
-            保留它
-          </button>
-        </div>
-      </section>
-
+      <div id="flower-action-home" class="action-home">
+        <section id="note-panel" class="action-panel" aria-labelledby="note-title" hidden>
+          <h2 id="note-title">备注</h2>
+          <textarea id="note-input" maxlength="280" rows="4" aria-label="备注"></textarea>
+          <div class="buttons"><button id="note-save" class="button primary" type="button">保存</button><button id="note-cancel" class="button" type="button">取消</button></div>
+        </section>
+        <section id="rename-panel" class="action-panel" aria-labelledby="rename-title" hidden>
+          <h2 id="rename-title">改名字</h2>
+          <input id="rename-input" maxlength="40" required autocomplete="off" aria-label="名字" />
+          <div class="buttons"><button id="rename-save" class="button primary" type="button">保存</button><button id="rename-cancel" class="button" type="button">取消</button></div>
+        </section>
+        <section id="delete-panel" class="action-panel" aria-labelledby="delete-title" hidden>
+          <h2 id="delete-title">拔掉这朵花？</h2>
+          <p id="delete-message" class="hint"></p>
+          <div class="buttons"><button id="delete-confirm" class="button danger" type="button">拔掉</button><button id="delete-cancel" class="button" type="button">留着</button></div>
+        </section>
       </div>
-      <footer class="app-footer">
-        <p id="connection" data-fresh="false">正在连接后台…</p>
-        <p>原创植物插画由 AI 生成 · 数据保存在本机</p>
-      </footer>
+
+      <p id="loading" class="loading" role="status">正在打开花园…</p>
+      <div class="toasts">
+        <p id="error" class="toast error" role="alert" hidden></p>
+        <p id="notice" class="toast" role="status" hidden></p>
+      </div>
     </main>
     <script src="../_page.js"></script>
     <script src="../core.js"></script>

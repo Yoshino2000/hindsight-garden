@@ -5,35 +5,6 @@
   const PAGE_SIZE = 25;
   const ALBUM_SIZE = 12;
   const WEEK_PAGE_SIZE = 5;
-  // One ground projection for the island, flowerbed and plot lattice. Static SVG paths are
-  // checked against these dimensions so the scene cannot quietly acquire a second slope.
-  const GEOMETRY = Object.freeze({
-    width: 1000,
-    height: 760,
-    stepX: 78.75,
-    stepY: 45,
-    island: Object.freeze({
-      x: 500,
-      y: 400,
-      radius: 472.5,
-      cornerCut: 17.5,
-      depth: 25,
-    }),
-    bed: Object.freeze({ x: 500, y: 450, radius: 350, innerRadius: 341.25 }),
-  });
-  const SLOTS = Array.from({ length: PAGE_SIZE }, (_, index) => ({
-    row: Math.floor(index / 5),
-    col: index % 5,
-  })).sort((first, second) => {
-    const firstDistance = Math.abs(first.row - 2) + Math.abs(first.col - 2);
-    const secondDistance = Math.abs(second.row - 2) + Math.abs(second.col - 2);
-    return (
-      firstDistance - secondDistance ||
-      first.row + first.col - second.row - second.col ||
-      first.row - second.row ||
-      first.col - second.col
-    );
-  });
 
   function usable(plant) {
     return Boolean(
@@ -86,17 +57,8 @@
     );
     const plots = unique
       .slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
-      .map((plant, index) => {
-        const { row, col } = SLOTS[index];
-        return {
-          plant,
-          // The bottom-center of each flower, within a 1000 × 760 scene.
-          x: GEOMETRY.bed.x + (col - row) * GEOMETRY.stepX,
-          y: GEOMETRY.bed.y + (col + row - 4) * GEOMETRY.stepY,
-          z: row + col,
-          rotation: 0,
-        };
-      });
+      // Plots fill up in planting order; scene-data.js says where each one lies in the picture.
+      .map((plant, slot) => ({ plant, slot }));
     return { page: current, pageCount, plots, total };
   }
 
@@ -265,7 +227,7 @@
     };
   }
 
-  const api = { PAGE_SIZE, ALBUM_SIZE, WEEK_PAGE_SIZE, GEOMETRY, createLayout, createView, createViewSelector, weekPage, localWeek };
+  const api = { PAGE_SIZE, ALBUM_SIZE, WEEK_PAGE_SIZE, createLayout, createView, createViewSelector, weekPage, localWeek };
   root.GardenLayout = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : self);

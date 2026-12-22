@@ -1,6 +1,6 @@
 // Applies the colour scheme before the first paint. The saved choice lives in the plugin
 // database; this cache only avoids a light flash while the store loads. "auto" follows the system,
-// since Hindsight does not tell plugin pages which theme it uses.
+// since Backglance does not tell plugin pages which theme it uses.
 (function (root) {
   "use strict";
   const doc = root.document.documentElement;

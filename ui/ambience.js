@@ -1,4 +1,4 @@
-// One timeout per visitor; CSS handles each flight and wing stroke without a frame loop.
+// Small things that move in the yard. One timer per visitor; CSS does every flight and drop.
 (function (root) {
   "use strict";
 
@@ -31,8 +31,7 @@
 
     for (const visitor of visitors) {
       visitor.node.addEventListener("animationend", (event) => {
-        if (event.target.classList?.contains("visitor-flight") &&
-            !event.target.classList.contains("ground-flight")) visitor.node.dataset.visiting = "false";
+        if (event.target.classList?.contains("visitor-flight")) visitor.node.dataset.visiting = "false";
       });
     }
 
@@ -57,28 +56,28 @@
     };
   }
 
+  // Rain, fireflies and petals. All of them are in the page; the theme decides which ones show.
+  // [kind, left %, top % where it starts, delay in seconds]
+  const EFFECTS = [
+    ...Array.from({ length: 22 }, (_, i) => ["rain-drop", (i * 41 + 3) % 98, (i * 37) % 70, (i * 0.23) % 0.9]),
+    ...[[12, 30, 0], [31, 47, 1.8], [48, 22, 3.1], [66, 55, 0.9], [84, 38, 2.4], [25, 66, 4]].map((at) => ["firefly", ...at]),
+    ...[[6, 6, 0], [16, 2, 5], [28, 9, 9], [38, 4, 2.5], [22, 12, 12], [45, 1, 7]].map((at) => ["petal", ...at]),
+  ];
+
   function createThemeEffects(scene) {
-    // All motion is CSS-driven by the scene's existing data-motion flag. Mount once,
-    // without a timer, event handler, focusable control or additional scene observer.
     if (!scene || scene.classList.contains("garden-miniature")) return null;
     const existing = scene.querySelector(".theme-effects");
     if (existing) return existing;
-    const effects = scene.ownerDocument.createElement("div");
+    const make = scene.ownerDocument;
+    const effects = make.createElement("div");
     effects.className = "theme-effects";
     effects.setAttribute("aria-hidden", "true");
-    for (const name of [
-      "rain-drip rain-drip-left", "rain-drip rain-drip-right",
-      "theme-rainfall theme-rainfall-first", "theme-rainfall theme-rainfall-second",
-      "theme-rainfall theme-rainfall-third", "theme-rainfall theme-rainfall-fourth",
-      "theme-rainfall theme-rainfall-fifth", "theme-rainfall theme-rainfall-sixth",
-      "theme-ground-light theme-light-bench", "theme-ground-light theme-light-lantern",
-      "theme-lamp-glow theme-lamp-glow-left", "theme-lamp-glow theme-lamp-glow-right", "theme-lamp-glow theme-lamp-glow-birdhouse",
-      "theme-firefly theme-firefly-left", "theme-firefly theme-firefly-right",
-      "theme-petal theme-petal-first", "theme-petal theme-petal-second", "theme-petal theme-petal-third",
-      "theme-petal theme-petal-fourth", "theme-petal theme-petal-fifth",
-    ]) {
-      const item = scene.ownerDocument.createElement("span");
-      item.className = name;
+    for (const [kind, x, y, delay] of EFFECTS) {
+      const item = make.createElement("span");
+      item.className = kind;
+      item.style.left = `${x}%`;
+      item.style.top = `${y}%`;
+      item.style.animationDelay = `${-delay}s`;
       effects.append(item);
     }
     scene.append(effects);

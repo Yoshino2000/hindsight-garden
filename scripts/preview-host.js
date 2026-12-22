@@ -23,7 +23,7 @@ function renderNotifications() {
   );
 }
 
-// Not Hindsight's island: a plain readout of what the plugin sent, with its buttons.
+// Not Backglance's island: a plain readout of what the plugin sent, with its buttons.
 function islandText(component) {
   if (!component) return "";
   if (component.type === "text") {

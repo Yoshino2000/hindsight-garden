@@ -16,9 +16,9 @@ test("plan labels combine only the user text, current category names and target 
     { type: "category", value: "read", label: "旧分类名" },
     { type: "superCategory", value: "work", label: "工作" },
   ] };
-  assert.equal(C.planLabel(plan, (rule) => rule.value === "read" ? "阅读" : ""), "论文阅读 · 阅读、工作 · 60 分钟");
+  assert.equal(C.planLabel(plan, (rule) => rule.value === "read" ? "阅读" : ""), "论文阅读（阅读、工作，60 分钟）");
   assert.equal(plan.name, "  论文阅读  ");
-  assert.equal(C.planLabel({ name: "查资料", targetMinutes: 30, rules: [{ type: "website", value: "example.com" }] }), "查资料 · 网站 example.com · 30 分钟");
+  assert.equal(C.planLabel({ name: "查资料", targetMinutes: 30, rules: [{ type: "website", value: "example.com" }] }), "查资料（网站 example.com，30 分钟）");
 });
 
 test("unknown or locked theme preferences fall back while timestamp zero remains a valid unlock", () => {
@@ -50,9 +50,9 @@ test("fifty-two persistent achievements become twenty-six display cards without 
   assert.equal(quantity.current, 0);
   assert.equal(quantity.target, 1);
   assert.deepEqual(quantity.tiers.map((item) => [item.target, item.metal, item.levelName]),
-    [[1, "white", "白阶 1/2"], [5, "white", "白阶 2/2"], [10, "blue", "蓝阶 1/2"],
-      [25, "blue", "蓝阶 2/2"], [50, "purple", "紫阶 1/2"], [100, "purple", "紫阶 2/2"],
-      [250, "gold", "金阶 1/2"], [500, "gold", "金阶 2/2"], [1000, "rainbow", "彩阶"]]);
+    [[1, "white", "白牌 1/2"], [5, "white", "白牌 2/2"], [10, "blue", "蓝牌 1/2"],
+      [25, "blue", "蓝牌 2/2"], [50, "purple", "紫牌 1/2"], [100, "purple", "紫牌 2/2"],
+      [250, "gold", "金牌 1/2"], [500, "gold", "金牌 2/2"], [1000, "rainbow", "彩牌"]]);
 });
 
 test("one nine-tier card reaches all five badge colors and always targets its next unmet milestone", () => {
@@ -201,9 +201,9 @@ test("name suggestions prioritize trimmed distinct categories and avoid the prev
 test("name suggestions provide ten task presets only when no category is available", () => {
   const choices = Array.from({ length: 10 }, (_, index) => C.suggestName("向日葵", [], "", () => index / 10));
   assert.equal(new Set(choices).size, 10);
-  assert.equal(choices[0], "论文阅读的向日葵");
-  assert.equal(choices[9], "日常充电的向日葵");
-  assert.equal(C.suggestName("向日葵", [" ", ""], "论文阅读的向日葵", () => 0), "写作整理的向日葵");
+  assert.equal(choices[0], "读论文的向日葵");
+  assert.equal(choices[9], "看书的向日葵");
+  assert.equal(C.suggestName("向日葵", [" ", ""], "读论文的向日葵", () => 0), "写稿子的向日葵");
   assert.equal(C.suggestName("向日葵", ["游戏"], "", () => 0), "游戏的向日葵");
 });
 
@@ -223,7 +223,7 @@ test("name suggestions preserve normal flower names and respect the forty UTF-16
 });
 
 test("empty flower names and boundary random samples still return a usable suggestion", () => {
-  assert.equal(C.suggestName("", [], "", () => 0), "论文阅读的小花");
+  assert.equal(C.suggestName("", [], "", () => 0), "读论文的小花");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => 1), "写作的绣球");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => -1), "阅读的绣球");
   assert.equal(C.suggestName("绣球", ["阅读", "写作"], "", () => NaN), "阅读的绣球");

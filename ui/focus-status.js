@@ -2,8 +2,8 @@
 (function (root) {
   "use strict";
   const t = root.GardenI18n?.t || ((key, ...values) => key.replace(/\{(\d+)\}/g, (match, index) => index < values.length ? String(values[index]) : match));
-  // Appended fragments begin with the space English needs; after a CJK full stop it is a stray gap.
-  const append = (text, extra) => /[。！？]$/.test(text) ? text + extra.trimStart() : text + extra;
+  // Sentences follow each other with a space, except after a CJK full stop.
+  const append = (text, extra) => !extra ? text : /[。！？]$/.test(text) ? text + extra : `${text} ${extra}`;
 
   function explain(state, now = Date.now(), options = {}) {
     const age = now - state.heartbeatAt;
@@ -14,43 +14,43 @@
     const expected = (plant?.rules || []).map(label);
     const name = (category, type) => category?.name ||
       options.catalogs?.[type]?.find((item) => item.id === category?.id)?.name ||
-      (category?.id ? t("已识别，名称暂不可用") : t("未识别"));
+      (category?.id ? t("读不到名字") : t("没认出来"));
     const observations = focus && !focus.away ? [
-      [t("当前程序"), focus.app || t("未识别")],
-      [t("网站域名"), focus.host || t("未提供")],
-      [t("当前分类"), name(focus.category, "category")],
-      [t("所属大类"), name(focus.category?.superCategory, "superCategory")],
-    ] : [[t("前台信息"), focus?.away ? t("已离开电脑") : t("等待更新")]];
+      [t("程序"), focus.app || t("没认出来")],
+      [t("网站"), focus.host || t("没有")],
+      [t("分类"), name(focus.category, "category")],
+      [t("大类"), name(focus.category?.superCategory, "superCategory")],
+    ] : [[t("现在"), focus?.away ? t("离开了电脑") : t("还没收到")]];
     const result = (code, title, summary, advice, matched = []) => ({
       code, title, summary, advice, fresh, growing: code === "growing",
       observations, expected, matched,
     });
-    if (!plant) return result("empty", t("等待播种"), t("种下一盆花后，符合规则的前台活动才会累计。"), t("选择花种、规则与目标时长后播种。"));
-    if (state.paused) return result("paused", t("已手动暂停"), t("当前处于手动暂停状态。"), t("准备好后点击「继续生长」。"));
-    if (!fresh) return result("stale", t("等待后台连接"), t("后台状态尚未更新。"), t("确认 Hindsight 和插件后台仍在运行，并切换一次前台活动以获取新信息。"));
-    if (!focus) return result("unknown", t("等待前台信息"), t("还没有收到前台活动信息。"), t("切换一次程序或网站，再查看此处；请同时检查 Hindsight 的活动记录与隐私设置。"));
-    if (focus.away) return result("away", t("你已离开电脑"), t("收到离开电脑的状态，植物正在休息。"), t("回到电脑前，活动符合规则时会继续生长。"));
+    if (!plant) return result("empty", t("还没种花"), "", "");
+    if (state.paused) return result("paused", t("暂停了"), t("你按了暂停。"), t("点「继续」接着长。"));
+    if (!fresh) return result("stale", t("后台没连上"), t("插件的后台没有回应。"), t("看看 Backglance 是不是开着，再切换一下窗口。"));
+    if (!focus) return result("unknown", t("还没收到活动"), t("Backglance 还没发来你在用什么。"), t("切换一下窗口试试。还不行，就看看 Backglance 的记录和隐私设置。"));
+    if (focus.away) return result("away", t("你不在电脑前"), t("有一阵没动键盘和鼠标了，先停着。"), t("回来接着用就会长。"));
     const matched = plant.rules.filter((rule) => root.GardenCore.matches([rule], focus)).map(label);
-    if (matched.length) return result("growing", t("当前活动符合规则"), t("匹配：{0}。", matched.join("；")), t("停留在符合规则的活动里，它会继续生长。"), matched);
+    if (matched.length) return result("growing", t("正在长"), t("你现在做的算在「{0}」里。", matched.join(t("」「"))), "", matched);
     const deleted = plant.rules.filter((rule) => Array.isArray(options.catalogs?.[rule.type]) &&
       !options.catalogs[rule.type].some((item) => item.id === rule.value));
     const penaltyNotice = plant.penalty.enabled && state.interruption
-      ? state.interruption.applied ? t(" 本次中断已扣减过。") : t(" 已开启中断惩罚，宽限期后将按约定扣减一次。")
+      ? state.interruption.applied ? t("这次切走已经扣过了。") : t("切走太久会扣进度。")
       : "";
-    if (deleted.length === plant.rules.length) return result("deleted", t("所选分类已不存在"), t("这盆花的分类或大类已不在当前列表中。"), append(t("点击「修改规则」，重新选择现有分类。"), penaltyNotice));
+    if (deleted.length === plant.rules.length) return result("deleted", t("选的分类没了"), t("这盆花选的分类已经删掉了。"), append(t("在「什么时候长」里重新选一个。"), penaltyNotice));
     const missing = (rule) => rule.type === "category" ? !focus.category?.id :
       rule.type === "superCategory" ? !focus.category?.superCategory?.id :
       rule.type === "website" ? !focus.host : !focus.app;
     const allMissing = plant.rules.every(missing);
-    const title = allMissing ? t("缺少匹配所需的信息") : t("当前活动未匹配规则");
+    const title = allMissing ? t("认不出现在的活动") : t("现在用的不算");
     const categoryOnly = plant.rules.every((rule) => ["category", "superCategory"].includes(rule.type));
-    const summary = allMissing ? t("当前活动缺少这些规则需要的信息。") :
-      categoryOnly && focus.category?.id ? t("当前分类「{0}」未匹配这盆花的分类规则。", name(focus.category, "category")) :
-      t("当前识别到的程序、网站或分类，没有满足这盆花的任何一条规则。");
+    const summary = allMissing ? t("读不到这盆花要的分类或网址。") :
+      categoryOnly && focus.category?.id ? t("你现在用的算在「{0}」里，这盆花没选它。", name(focus.category, "category")) :
+      t("现在的程序、网站和分类都不在这盆花的列表里。");
     let advice = allMissing
-      ? t("先查看 Hindsight 是否已识别该分类或网站；域名也可能受浏览器支持情况或隐私设置影响。")
-      : t("切回符合下方规则的活动，或点击「修改规则」调整约定。");
-    if (deleted.length) advice = append(advice, t(" 部分已选分类已删除，请在修改规则时更新。"));
+      ? t("看看 Backglance 的分类和隐私设置。有的浏览器不给网址。")
+      : t("切回去，或者把现在用的加进「什么时候长」。");
+    if (deleted.length) advice = append(advice, t("有的分类已经删掉了，记得换一个。"));
     advice = append(advice, penaltyNotice);
     return result(allMissing ? "missing" : "mismatch", title, summary, advice);
   }

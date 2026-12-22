@@ -1,23 +1,27 @@
 "use strict";
-const test=require("node:test"), assert=require("node:assert/strict");
-const C=require("../core.js"), V=require("../ui/variants.js");
-const clamp=value=>Math.max(0,Math.min(1,value));
-function mask(palette,rgb) {
-  const value=clamp(rgb.reduce((sum,value,index)=>sum+palette.mask[index]*value,palette.mask[3]));
-  return value*(palette.brightness?clamp(2.5*rgb[0]+2.5*rgb[1]-2.4):1);
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const C = require("../core.js"), V = require("../ui/variants.js");
+
+function size(name) {
+  const data = readFileSync(join(__dirname, "..", "assets", name));
+  assert.equal(data.subarray(1, 4).toString(), "PNG", name);
+  assert.ok([3, 6].includes(data[25]), `${name} keeps its transparent background`);
+  return [data.readUInt32BE(16), data.readUInt32BE(20)];
 }
-test("all eight hidden palettes are distinct and keep representative green leaves outside their masks",()=>{
-  assert.deepEqual(Object.keys(V.PALETTES),C.SPECIES.map(item=>item.id));
-  assert.equal(new Set(Object.values(V.PALETTES).map(item=>item.color)).size,8);
-  for(const [id,palette]of Object.entries(V.PALETTES)) {
-    assert.match(palette.color,/^#[\da-f]{6}$/i);
-    for(const rgb of [[123/255,132/255,33/255],[.25,.45,.15],[.5,.65,.3]])
-      assert.equal(mask(palette,rgb),0,id);
-    const matrix=V.coefficients(palette.color);
-    assert.equal(matrix.length,20);
-    assert.deepEqual(matrix.slice(15),[0,0,0,1,0]);
+
+test("every flower has its own rare color, name and pictures", () => {
+  assert.deepEqual(Object.keys(V.PALETTES), C.SPECIES.map((item) => item.id));
+  assert.equal(new Set(Object.values(V.PALETTES).map((item) => item.name)).size, 8);
+  for (const [id, { name, color }] of Object.entries(V.PALETTES)) {
+    assert.match(color, /^#[\da-f]{6}$/i, id);
+    assert.ok(name.endsWith(C.SPECIES.find((item) => item.id === id).name), name);
+    const [width, height] = size(`${id}.png`);
+    assert.equal(width % 5, 0, `${id} has five equal stages`);
+    assert.ok(width > height);
+    for (const suffix of ["", "-small", "-large"])
+      assert.deepEqual(size(`garden/${id}${suffix}-hidden.png`), size(`garden/${id}${suffix}.png`), id + suffix);
   }
-  assert.ok(mask(V.PALETTES.sunflower,[.95,.75,.1])>.8);
-  assert.ok(mask(V.PALETTES.tulip,[.95,.5,.55])>.8);
-  assert.equal(mask(V.PALETTES.sunflower,[.45,.3,.08]),0,"dark sunflower center stays original");
 });

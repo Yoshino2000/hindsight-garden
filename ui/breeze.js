@@ -1,5 +1,5 @@
 // One shared gust clock for the visible garden. CSS moves every flower in the same frame.
-// No per-flower timeout, frame loop or image filter is needed for wind or its ground shadow.
+// No per-flower timeout, frame loop or image filter is needed for wind.
 (function (root) {
   "use strict";
   const MIN_INTERVAL = 3000;
@@ -42,7 +42,6 @@
         grid.style.setProperty("--breeze-angle", `${angle.toFixed(3)}deg`);
         grid.style.setProperty("--breeze-return", `${(-angle * .45).toFixed(3)}deg`);
         grid.style.setProperty("--breeze-settle", `${(angle * .2).toFixed(3)}deg`);
-        grid.style.setProperty("--breeze-shadow-x", `${direction * 3}%`);
         phase = !phase;
         grid.dataset.breeze = phase ? "a" : "b";
         stage = "gust";

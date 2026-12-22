@@ -8,6 +8,8 @@ const layout = require("../garden-layout.js");
 const core = require("../core.js");
 const i18n = require("../i18n.js");
 const variants = require("../ui/variants.js");
+const scene = require("../ui/scene-data.js");
+const collection = require("../ui/collection.js");
 const main = readFileSync(require.resolve("../ui/main.js"), "utf8");
 
 // Run the checked-in render functions, not copies of their signatures or branching logic.
@@ -85,15 +87,7 @@ function renderFixture(count = 30) {
     if (!nodes.has(id)) { const node = new Element(); node.id = id; }
     return nodes.get(id);
   };
-  const landscape = new Element("svg");
-  const paint = new Element("linearGradient"); paint.id = "test-paint";
-  const ground = new Element("path"); ground.setAttribute("fill", "url(#test-paint)");
-  landscape.append(paint, ground);
-  const props = new Element();
-  const swing = new Element();
-  $("garden-ambience").querySelector = selector => {
-    assert.equal(selector, ".ambience-swing"); return swing;
-  };
+  const yard = scene.ITEMS.map(([id]) => { const item = new Element("span"); item.dataset.item = id; return item; });
   $("flower-drawer").hidden = true;
   const now = Date.now();
   const archive = Object.freeze(Array.from({ length: count }, (_, index) => Object.freeze({
@@ -102,33 +96,32 @@ function renderFixture(count = 30) {
     targetMs: 60000, progressMs: 60000, taskNote: "Original task " + index,
   })));
   const scope = {
-    C: core, GardenLayout: layout, GardenVariants: variants,
+    C: core, GardenLayout: layout, GardenVariants: variants, GardenScene: scene, GardenCollection: collection,
     selectGardenView: layout.createViewSelector(), state: { garden: archive },
     gardenView: null, gardenMode: "all", gardenWeek: "", gardenPage: 0,
     gardenSignature: "", albumSignature: "", flowerSignature: "", selectedFlower: null,
     editPlantId: null, noteId: null, renameId: null, deleteId: null,
     $, t: i18n.create("en").t,
-    document: { createElement: tag => new Element(tag), querySelector(selector) {
-      if (selector === ".garden-island-card .garden-landscape") return landscape;
-      if (selector === ".garden-island-card .theme-props") return props;
-      throw new Error("Unexpected selector: " + selector);
+    document: { createElement: tag => new Element(tag), querySelectorAll(selector) {
+      assert.equal(selector, ".yard-item"); return yard;
     } },
+    renderYard(totalMs) { counters.yardMs = totalMs; },
     renderReview() {}, renderWeekIndex() {}, animateWeekChange() {},
     closeAchievementDrawer() {},
     saveGardenView() { counters.savedView++; },
     breeze: { refresh() { counters.breeze++; } },
-    gardenArtwork: () => new Element("svg"),
+    gardenArtwork: () => new Element("img"),
     species: id => core.SPECIES.find(item => item.id === id),
     minutes: String, date: value => new Date(value).toISOString(),
     openRename() {}, openDelete() {}, openNote() {},
   };
   vm.createContext(scope);
   vm.runInContext([
-    "el", "renderGarden", "weekRange", "renderAlbum", "renderFlower", "placeFlowerActions",
+    "el", "yardItem", "flowerAt", "renderGarden", "weekRange", "renderAlbum", "renderFlower", "placeFlowerActions",
     "closeFlowerDrawer", "closeFlowerActions", "changeGardenPage", "changeGardenScope",
   ].map(productionFunction).join("\n"), scope);
   return {
-    $, scope, counters,
+    $, scope, counters, yard,
     render: () => vm.runInContext("renderGarden()", scope),
     replace(id, changes) {
       scope.state = { ...scope.state, garden: Object.freeze(scope.state.garden.map(plant =>
@@ -285,10 +278,10 @@ for (const timezone of ["UTC", "Pacific/Tongatapu"]) {
       assert.deepEqual(locate("9999-12-31"), { mode: "week", week: "9999-12-27" });
       const rejected = locate("1969-12-31");
       assert.equal(rejected.week, undefined, "An unsupported day must not silently select this week");
-      assert.equal(rejected.error, I.t("花园日期从 1970 年 1 月 1 日开始，请选择此日期或之后的日期。"));
+      assert.equal(rejected.error, I.t("最早只能选 1970 年 1 月 1 日。"));
       assert.ok(!/[\\u3400-\\u9fff]/.test(rejected.error), "The explicit English error is localized");
       assert.equal(locate("2026-02-30").week, undefined);
-      assert.equal(locate("2026-02-30").error, I.t("日期无法识别，请重新选择。"));
+      assert.equal(locate("2026-02-30").error, I.t("这个日期不对，重新选一个。"));
     `;
     const result = spawnSync(process.execPath, ["-e", source], {
       env: { ...process.env, TZ: timezone }, encoding: "utf8", timeout: 10000,
@@ -315,7 +308,7 @@ test("a bloom is revealed while the page is open, and on opening only when newer
 test("visiting a revealed flower opens its bloom week, finds its garden page and shows its details", () => {
   const f = renderFixture(); f.render();
   f.scope.document.body = { classList: { contains: () => false } };
-  f.scope.tab = () => {};
+  f.scope.closePanel = () => {};
   vm.runInContext(productionFunction("showGardenFlower"), f.scope);
   assert.equal(vm.runInContext('showGardenFlower("plant-27")', f.scope), true);
   assert.equal(f.scope.gardenMode, "week");
@@ -343,14 +336,24 @@ test("duration shortcuts mark only the button that matches the typed minutes", (
 });
 
 test("the active pot shows whole minutes left and the next quarter stage", () => {
-  const scope = { C: core, t: i18n.create("zh-CN").t, STAGES: ["种子", "发芽", "长叶", "花苞", "开花"] };
+  const scope = { C: core, t: i18n.create("zh-CN").t, STAGES: ["种子", "发芽", "长叶", "结花苞", "开花"] };
   vm.createContext(scope);
   vm.runInContext(productionFunction("remainingText") + "\n" + productionFunction("progressNext"), scope);
-  const next = (progress, target) => vm.runInContext(`progressNext(${progress}, ${target})`, scope);
-  assert.equal(next(24000, 3600000), "还需 60 分钟开花 · 15 分钟后发芽");
-  assert.equal(next(900000, 3600000), "还需 45 分钟开花 · 15 分钟后长叶");
-  assert.equal(next(2700000, 3600000), "还需 15 分钟开花");
-  assert.equal(next(3599500, 3600000), "还需 1 秒开花");
-  assert.equal(next(3600000, 3600000), "");
-  assert.equal(i18n.create("en").t("还需 {0}开花 · {1}后{2}", "60 minutes", "15 minutes", "Sprout"), "60 minutes to bloom · Sprout in 15 minutes");
+  const run = (name, progress, target) => vm.runInContext(`${name}(${progress}, ${target})`, scope);
+  assert.equal(run("progressNext", 24000, 3600000), "再过 15 分钟发芽");
+  assert.equal(run("progressNext", 900000, 3600000), "再过 15 分钟长叶");
+  assert.equal(run("progressNext", 2700000, 3600000), "再过 15 分钟开花");
+  assert.equal(run("progressNext", 3600000, 3600000), "");
+  assert.equal(run("remainingText", 900000), "15 分钟");
+  assert.equal(run("remainingText", 500), "1 秒");
+  assert.equal(i18n.create("en").t("再过 {0}{1}", "15 min", "Sprout"), "Sprout in 15 min");
+});
+
+test("the yard shows only what the hours have earned", () => {
+  const f = renderFixture(30); f.render();
+  assert.ok(f.yard.every(item => item.hidden), "Half an hour of flowers earns nothing yet");
+  assert.equal(f.counters.yardMs, 30 * 60000);
+  f.scope.state = { garden: Object.freeze(f.scope.state.garden.map(plant => Object.freeze({ ...plant, targetMs: 7200000 }))) };
+  f.render();
+  assert.deepEqual(f.yard.filter(item => !item.hidden).map(item => item.dataset.item), ["pond", "shed", "lantern"]);
 });
