@@ -11,14 +11,14 @@ This file describes the current version. How it got here is in the `features-*.m
 | File | What it does |
 | --- | --- |
 | `background.js` | Worker. Takes focus events and timer ticks one at a time, saves, then sends notifications |
-| `core.js` | The rules, without side effects: matching, growing, losing progress, blooming, plans, goals |
+| `core.js` | The rules, without side effects: matching, growing, losing progress, blooming, plans, badges |
 | `store.js` | SQLite. One row for the changing state, one row per finished flower |
 | `garden-layout.js` | Groups flowers into weeks and gardens of 25 |
 | `island.js` | What the island shows |
 | `i18n.js` | English and Japanese for every Chinese sentence |
 | `ui/main.js` | The page |
 | `ui/scene-data.js` | Where flowers stand, how big they are, what the yard gains and when |
-| `ui/collection.js` | Goal groups, weather themes, plan labels, suggested names |
+| `ui/collection.js` | Badge groups, yard scenery, plan labels, suggested names |
 | `ui/focus-status.js` | Why the flower is growing or not |
 | `ui/plant-guide.js` | Notes about each flower, with sources |
 | `ui/variants.js` | Names of the rare colors |
@@ -26,19 +26,21 @@ This file describes the current version. How it got here is in the `features-*.m
 | `ui/scheme.js` | Sets light or dark before the first paint |
 | `ui/style.css` | Colors, type, buttons and form controls |
 | `ui/scene.css` | The yard and everything standing in it |
-| `ui/panels.css` | Planting, the pot, album, goals and settings |
+| `ui/panels.css` | Planting, the current flower, album, badges and settings |
 | `assets-source/` | Original drawings and prompts. Not packaged. See [artwork](artwork.md) |
 | `scripts/` | Art builders, the local test host and the packager |
 
 ## The yard
 
-The whole window is one picture. It is 480 units wide in a tall window and 720 in a wide one, and it is anchored to the bottom so the pot and the sign are always visible. `scene.css` picks the picture from the weather, light or dark, and the shape of the window.
+The whole window is one picture. It is 480 units wide in a tall window and 720 in a wide one, and it is anchored to the bottom so the pot and the sign are always visible. `scene.css` picks the picture from the scenery, light or dark, and the shape of the window.
 
 Flowers fill the plots in planting order. `garden-layout.js` gives each flower a plot number, and `scene-data.js` holds the position of each plot in both pictures, in percent. Renaming a flower or adding one never moves the others.
 
-The size comes from the goal: under 45 minutes, under 2 hours, and longer.
+A page opens over the whole window. From 1000 px wide, and no closer to a square than 5:4, it takes a column on the right instead, and the picture moves left until the sign is clear of it. The same condition is in `panels.css` and in `narrow` in `main.js`.
 
-The yard's extras depend on the total goal time of the flowers in the garden. An earlier week adds up only the weeks until then. Nothing about this is stored.
+The size comes from the time to bloom: under 45 minutes, under 2 hours, and longer.
+
+The yard's extras depend on the total growing time of the flowers in the garden. An earlier week adds up only the weeks until then. Nothing about this is stored.
 
 ## Timing
 
@@ -50,11 +52,11 @@ The yard's extras depend on the total goal time of the flowers in the garden. An
 
 ## Data
 
-Schema 2, goal revision 4, 64 MB. Things that must not change without a migration:
+Schema 2, achievement revision 4 (badges are called achievements in the code), 64 MB. Things that must not change without a migration:
 
-- keys in the saved state, goal ids and flower ids
+- keys in the saved state, achievement ids and flower ids
 - `variantRoll`: drawn once when a flower is planted and never drawn again. Below 0.05 the flower is rare
-- goals already earned. Removing flowers doesn't take them back
+- badges already earned. Removing flowers doesn't take them back
 
 Triggers in the database refuse writes from old versions that would drop newer fields. Every write checks the version it read, and a conflict is read and tried again.
 

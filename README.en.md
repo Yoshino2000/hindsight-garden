@@ -1,64 +1,62 @@
 <p align="center"><img src="icon.png" width="96" alt="Time Garden"></p>
-
 <h1 align="center">Time Garden</h1>
-
 <p align="center"><a href="README.md">简体中文</a> · English</p>
 
-A third-party plugin for [Backglance](https://github.com/Tomotsugu-dev/Backglance) (it used to be called Hindsight). Choose a category such as Reading, and a flower grows while you read. When it blooms, it goes into your yard.
+I wrote this third-party plugin for [Backglance](https://github.com/Tomotsugu-dev/Backglance) (formerly Hindsight). You can use the time you spend reading or coding on your computer to grow flowers in a little pixel art yard.
 
-<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="A yard with a dozen flowers and one more growing in a pot"></p>
+<p align="center"><img src="docs/screenshots/garden.jpg" width="380" alt="The yard and the flower growing in a pot"></p>
 
-## How it works
+## How to grow flowers
 
-1. Click **Plant a flower**. Choose a kind, a category and how long it should take.
-2. It grows while you use an app or a website in that category. It stops when you switch away and continues when you come back.
-3. When the time is up, it blooms and is planted in the yard.
+Click **Plant a flower**, pick a flower, and set **Time to bloom**. Under **What counts**, choose a category, an app, or a website. Then click **Plant**.
 
-A longer time gives you a bigger flower.
+For example, if you pick the reading category, your flower grows while you use any app or website in that category. It stops when you switch to something outside the category.
 
-## The yard changes
+Once you've put in enough time, the flower blooms and moves into your yard automatically. Flowers come in three sizes: small, medium, and large. The size depends on how many minutes you set for **Time to bloom**.
 
-Once the flowers in your yard add up to 5 hours, a pond appears. After that come a shed (20 hours), a lamp (50) and a tree (100). At 200 hours a cat moves in.
+## What appears in your yard
 
-![The yard in a wide window with the pond, shed, lamp, tree and cat](docs/screenshots/wide.jpg)
+Growing time adds up across all your flowers.
 
-Dark mode shows the yard at night.
+| **Total growing time** | 5 hours | 20 hours | 50 hours | 100 hours | 200 hours |
+| --- | --- | --- | --- | --- | --- |
+| New in your yard | **Pond** | **Shed** | **Lamp** | **Tree** | **Cat** |
+
+![A yard with a pond, a shed, a lamp, a big tree, and a cat](docs/screenshots/wide.jpg)
+
+When **Color theme** is set to **Dark**, it's nighttime in the yard and the lamp lights up.
 
 ![The yard at night with the lamp on](docs/screenshots/night.jpg)
 
-The garden has other views too. Rain unlocks with 1 flower, evening with 10, and cherry blossom once you have grown all 8 kinds.
+Under **Yard scenery**, you can choose **Rainy** after 1 flower blooms and **Evening** after 10. For **Cherry blossoms**, you'll need to get all 8 kinds of flowers to bloom.
 
-![Rain, evening and cherry blossom](docs/screenshots/weather.jpg)
+![Rainy, Evening, and Cherry blossoms](docs/screenshots/weather.jpg)
 
 ## Other features
 
-- 8 kinds of flowers. Each has a rare color with a 5% chance per flower.
-- An album sorted by week.
-- 52 badges.
-- Saved plans for settings you use often.
-- An option to lose progress when you stay away too long. Off by default.
-- The time left on the island at the top of the screen, with a pause button.
-- English, Chinese and Japanese.
+Each of the 8 kinds of flowers has its own rare color. About 1 in 20 flowers bloom in rare colors. You can browse your **Album** by week. There are 52 badges to earn.
 
-| Planting | Album | Badges |
-| :--: | :--: | :--: |
-| ![Choosing a flower, a time and a category](docs/screenshots/plant.jpg) | ![What bloomed each week](docs/screenshots/album.jpg) | ![Things in the yard, rare colors and growing time](docs/screenshots/goals.jpg) |
+Use **Save as plan** to keep planting settings you use often. **Time penalty when away** is off by default.
 
-The screenshots show the Chinese interface.
+You can see how much time is left and pause growth on the island. On Windows, the island requires Backglance 0.11.1 or later. The interface is available in Chinese, English, and Japanese.
 
-## Install
+| **Plant a flower** | **Album** | **Badges** |
+| --- | --- | --- |
+| ![Plant a flower](docs/screenshots/plant.jpg) | ![Album](docs/screenshots/album.jpg) | ![Badges](docs/screenshots/goals.jpg) |
 
-In Backglance, open **Settings → Plugins**, find **时光花园** and install it. Or download the zip from [Releases](https://github.com/Yoshino2000/hindsight-garden/releases) and install it from the file.
+## Installation
 
-Requires Backglance 0.10.0 or later. The plugin market needs 0.10.2 or later.
+- On Backglance 0.10.2 or later, find **Time Garden** under **Settings → Plugins**.
+- On Backglance 0.10.0 or later, you can also download the ZIP from the [releases page](https://github.com/Yoshino2000/hindsight-garden/releases) and choose **Install from file**.
 
-Updating keeps your flowers, album and badges.
+If you already use Time Garden, go ahead and update. You'll keep your flowers, album, and badges.
 
-## Good to know
+## Privacy and data
 
-- Time is based on the app or website you are using. The plugin can't tell if you are paying attention.
-- Your data stays on your computer and the plugin never goes online. If you choose to delete its data when you uninstall, the garden is deleted too.
-- The pictures were made with AI. [Here is how](docs/artwork.md).
-- It is still being worked on and may have bugs. Please report them in [Issues](https://github.com/Yoshino2000/hindsight-garden/issues).
+The plugin reads app names, website domains, and categories. It also receives window titles but doesn't save them. I can't tell if your mind wanders while you're reading.
 
-[Full guide](docs/usage.en.md) · [Development](docs/development.md) · [What was tested](docs/verification.md) · [MIT license](LICENSE), by Yoshino2000
+The plugin doesn't connect to the internet. All your data stays on your computer. If you choose to delete your data when you uninstall the plugin, you'll lose your yard too.
+
+I used AI to make the artwork. [Here's how I made it](docs/artwork.md). If you find a bug, you can [open an issue](https://github.com/Yoshino2000/hindsight-garden/issues).
+
+[Usage guide](docs/usage.en.md) · [Development](docs/development.md) · [What's been tested](docs/verification.md) · [MIT license](LICENSE) · By Yoshino2000

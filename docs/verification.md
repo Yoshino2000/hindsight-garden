@@ -10,10 +10,12 @@ Verified on 2026-12-22 using Node 24.18.1, Python 3.13.12 and Chromium with the 
 
 - **249 automated tests pass, zero skipped.** Tests of old wording and the old isometric layout were rewritten. New cases cover the plots, the flower sizes, what the yard gains at 5, 20, 50, 100 and 200 hours, art sizes, and that every sentence in the sources has an English and a Japanese translation.
 - One database was opened by 0.23.0, then by 0.24.0, then by 0.23.0 again. All flowers were identical, and plans, the growing pot, settings, badges, state fields, schema and achievement revision were kept. Removing a flower in 0.24.0 was saved, and 0.23.0 opened the result without errors.
-- Every page was captured at 360×480, 460×720 and 1100×760: light and dark in Chinese, light in English and Japanese. A script found no cut-off labels and nothing outside the window.
+- Every page was captured at 360×480, 480×720 and 1100×760, light and dark, in Chinese, English and Japanese. A script found no cut-off labels and nothing outside the window.
 - Text on every page is at 4.5:1 or better in light and dark, apart from disabled buttons. Text on the picture has a dark outline and is not part of that scan.
-- Yard growth, earlier weeks, flower sizes, the picture-only view (buttons hidden, click and Escape return, focus goes back) and the top row were checked at 340, 460 and 1100 px wide. Data the plugin refuses to open shows the reason in the window.
-- Rain, evening and cherry blossom with birds and butterflies were captured with animation on.
+- Yard growth, earlier weeks, flower sizes, screenshot mode (buttons hidden, click and Escape return, focus goes back) and the top row were checked at 340, 480 and 1100 px wide. Data the plugin refuses to open shows the reason in the window.
+- The forms were clicked through at 360, 480 and 1100 px wide: planting without a category shows a message that leaves the button free, deleting a plan asks in view, and renaming, notes, **What counts** and removing close with their button and with Escape and return the focus.
+- With a page open beside the yard, the sign stayed whole in eleven window sizes from 1000×620 to 1920×1080. At 1000×800 the left edge of the pot is cut.
+- Rain, evening and cherry blossoms with birds and butterflies were captured with animation on.
 - `scripts/package.py` built the ZIP and checked its file list, art sizes and page links.
 
 Not checked: installing 0.24.0 in native Backglance, system notifications, the island in native Backglance, Windows, and screen readers.
