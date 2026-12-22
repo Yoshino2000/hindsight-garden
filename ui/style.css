@@ -176,6 +176,10 @@ dd { color: var(--text-strong); }
 .icon-button:hover:not(:disabled) { background: var(--fill); color: var(--text-strong); }
 
 input:not([type="checkbox"], [type="radio"]), select, textarea { min-height: var(--control); padding: var(--gap-1) var(--gap-2); }
+/* WebKit, which Backglance uses on macOS, draws its own arrows in a number and a pale empty date. */
+input[type="number"] { appearance: textfield; }
+input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+input[type="date"]:invalid::-webkit-datetime-edit { -webkit-text-fill-color: var(--text-muted); }
 :is(input:not([type="checkbox"], [type="radio"]), textarea) { box-shadow: var(--in); }
 select { --mark: var(--arrow); appearance: none; padding-right: 28px; }
 textarea { display: block; width: 100%; resize: vertical; }

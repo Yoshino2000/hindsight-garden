@@ -785,7 +785,7 @@
     if ($("garden-period-summary").textContent !== summary) $("garden-period-summary").textContent = summary;
     $("garden-period-summary").hidden = layout.total === 0;
     if ($("garden-album-context").textContent !== summary) $("garden-album-context").textContent = summary;
-    $("garden-empty").textContent = weekly && gardenView.total > 0 ? t("那周没有花开") : t("花开了就会种到这里");
+    $("garden-empty").textContent = weekly && !week.current ? t("那周没有花开") : t("花开了就会种到这里");
     $("garden-empty").hidden = layout.total > 0;
     $("garden-pagination").hidden = layout.pageCount <= 1;
     $("garden-prev").disabled = layout.page === 0;
