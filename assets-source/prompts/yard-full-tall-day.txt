@@ -1,0 +1,9 @@
+Coarse true pixel art, exactly the same pixel size, palette, light and drawing style as the attached picture. Every art pixel is one crisp square block on one grid. No gradients, no blur, no glow, no half-transparent pixels, no text, no letters, no interface, no people. The picture fills the whole canvas edge to edge and the garden runs off all four edges.
+
+Repaint the attached picture as an empty stage set for a game. Keep the place: the tree at the upper left, wooden fence, bushes, the shed with the brick-red roof at the upper right, the pond at the left edge, sandy path, white cat asleep, grass in front.
+Changes:
+- Remove the large pot with the tulip completely.
+- Remove every flower and every flowering plant from the beds, also the white blossoms on the bushes. The beds are bare dark soil with only a few tiny weeds.
+- Make the beds bigger and the paths narrower, so that the soil takes more room. There are six beds of different sizes and shapes with stone edges, spread between 16% and 72% of the picture height: two in the back row, two in the middle row (one of them large), two in the front row. The bare soil of all beds together covers about 40% of the picture.
+- The pond is smaller, only at the left edge between the back and the middle row. The cat sleeps on the path near the middle.
+- The bottom 26% of the picture is quiet: short grass with very few tufts. On its left third lies the empty round stone paving, nothing on it. On its right half stands one wide blank wooden garden sign on two short posts: a plain flat board of light wood, about 50% of the picture width and 15% of its height, seen straight from the front, completely empty, no words and no carving.

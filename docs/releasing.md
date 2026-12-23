@@ -1,13 +1,13 @@
 # Release procedure
 
-Follow the author's [CONTRIBUTING.md](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/CONTRIBUTING.md). Building locally does not publish anything.
+Follow the author's [CONTRIBUTING.md](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/CONTRIBUTING.md). Building locally does not publish anything.
 
 1. Finish the applicable checks in `verification.md` and record actual results and outstanding limits. Native coverage requires installing the final ZIP in a real, isolated Hindsight instance; when that check is not performed, state it explicitly in the prerelease and PR rather than treating browser or earlier-version checks as a substitute.
 2. Keep source public in a repository owned by the submitter. For the planned repository name, generated metadata uses `Yoshino2000/hindsight-garden`; change it before publishing if the owner/name differs.
 3. Set a new three-number version in `manifest.json` and `package.json`, then run tests and `python scripts/package.py`.
 4. Publish a GitHub Release in the source repository, with the ZIP and SHA-256 file as release assets. Mark development releases as prereleases while iteration continues. An issue attachment is not a valid market download URL.
 5. Download the public asset and verify its SHA-256 against the locally built ZIP. Never replace an already listed ZIP; bump the version instead.
-6. Fork `Tomotsugu-dev/hindsight-plugins`, branch from the current upstream and add the generated `dist/market-entry.json` entry. Match the manifest's id, name, version, seven permissions and `storage_mb: 64` exactly. Copy `icon.png` byte-for-byte to `icons/hindsight-garden.png`.
+6. Fork `Tomotsugu-dev/backglance-plugins`, branch from the current upstream and add the generated `dist/market-entry.json` entry. Match the manifest's id, name, version, eight permissions and `storage_mb: 64` exactly. Copy `icon.png` byte-for-byte to `icons/hindsight-garden.png`.
 7. Validate the JSON and open a PR titled `feat: list 时光花园`. State that this is an experimental third-party plugin, describe validation limits and disclose AI-generated original plant art. The maintainer reviews before listing.
 
 Version 0.5.0 removes the fixed 200-plant cap, stores mature flowers as individual SQLite archives and limits the album to 12 thumbnails per group. Each garden still holds 25 flowers. Its seven API permissions are unchanged, but the storage allowance increases from 4 MB to 64 MB and schema 1 migrates to schema 2. Explain the storage change, consistent-backup requirement and downgrade incompatibility in the release notes. Archive insertion and migration must commit atomically through the versioned write and SQLite trigger; a failure must roll back without losing old records. Do not promise unlimited physical capacity or delete old flowers automatically when storage fills.
@@ -70,7 +70,7 @@ Publish 0.17.0 as a development prerelease with usable basic functionality and i
 
 Describe the final slower breeze: all eight species and hidden palettes share a 1.2–2-degree, 4.5-second gust, followed by a random 3–10-second rest. One timeout handles the shared stages; coarse ground ellipses move with the flowers, and miniatures remain still. The motion switch, visibility and reduced-motion handling stop it. Do not publish the earlier 3–5-degree/2.4-second prototype parameters. The theme palettes, original 29 PNGs, icon, plot geometry, schema 2, achievement revision 4, seven permissions and 64 MB are unchanged.
 
-Include `ui/breeze.js`, `ui/breeze.css`, the updated runtime files, `docs/features-0170.md`, `docs/audit-0170.md` and `docs/screenshots/breeze.jpg` in the package allowlist. The breeze image must be an actual final-UI capture with synthetic data; label other images as retained 0.16.0/earlier examples. Preserve the hidden-palette comparison's manually arranged/non-probability-sample explanation. Source tests, benchmark scripts, preview controls and databases remain excluded. Write source-test/function pointers as code names rather than broken links from packaged docs to excluded test files.
+Include `ui/breeze.js`, `ui/breeze.css`, the updated runtime files, `docs/features-0170.md`, `docs/audit-0170.md` and `docs/screenshots/before-0.24/breeze.jpg` in the package allowlist. The breeze image must be an actual final-UI capture with synthetic data; label other images as retained 0.16.0/earlier examples. Preserve the hidden-palette comparison's manually arranged/non-probability-sample explanation. Source tests, benchmark scripts, preview controls and databases remain excluded. Write source-test/function pointers as code names rather than broken links from packaged docs to excluded test files.
 
 The audit must distinguish controlled reproductions from native-device observations: delayed-write focus timing, backwards clocks, replaced-worker errors/recovery (including a committed first boot with lost acknowledgement), safe-integer version limits, and deep legacy metadata handling. Deep records can be read and removed; over-limit rename/note edits are refused without changing original bytes. Do not claim arbitrary-depth editing or unlimited storage. Keep upgrade backups and the existing no-mixed-runtime/no-direct-downgrade guidance.
 
@@ -89,6 +89,10 @@ The final ZIP has not been installed in native Hindsight; native worker timer ca
 ## 0.19.0 publication
 
 Publish 0.19.0 as a development prerelease from `main`, attaching the ZIP and its `.sha256`. The only change is the planting form's column split (38 : 62 → 42 : 58 in the normal view). Data, permissions, quota, artwork and icon are unchanged. Native installation remains unverified; market listing updates are a separate step.
+
+## 0.24.0 publication
+
+New art, layout and text; see [what changed](features-0240.md). Schema 2, goal revision 4, eight permissions and 64 MB are unchanged. The icon changed, so copy `icon.png` to the market listing as well. The market description in `dist/market-entry.json` is new too. Not published yet.
 
 ## 0.20.0 publication
 

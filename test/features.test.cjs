@@ -163,7 +163,7 @@ test("planting plans retain stable rules and explicit penalty settings without r
   assert.equal(state.plans[0].targetMinutes, 30);
   state = change(state, { type: "deletePlan", id: "plan-reading" });
   assert.deepEqual(state.plans, []);
-  assert.throws(() => change(state, { type: "deletePlan", id: "plan-reading" }), /不存在/);
+  assert.throws(() => change(state, { type: "deletePlan", id: "plan-reading" }), /已经删了/);
 });
 
 test("plan limits permit updating the twentieth slot and reject invalid or duplicated saved settings", () => {
@@ -177,7 +177,7 @@ test("plan limits permit updating the twentieth slot and reject invalid or dupli
     { name: " " }, { id: "" }, { plant: settings({ targetMinutes: 0 }) },
     { plant: settings({ rules: [] }) },
   ]) assert.throws(() => change(state, { type: "savePlan", id: "p0", name: "方案", plant: settings(), ...override }));
-  assert.throws(() => core.normalizeState({ ...state, plans: [state.plans[0], state.plans[0]] }), /重复/);
+  assert.throws(() => core.normalizeState({ ...state, plans: [state.plans[0], state.plans[0]] }), /编号重复/);
 });
 
 test("the last planting settings survive blooming and never retain the previous name or task memory", () => {
@@ -198,7 +198,7 @@ test("task memories are optional, bounded and treated as data; legacy metadata u
   assert.equal(core.validatePlant(settings()).taskNote, "");
   assert.equal(core.validatePlant(settings({ taskNote: "花".repeat(280) })).taskNote.length, 280);
   for (const taskNote of ["花".repeat(281), 42, null])
-    assert.throws(() => core.validatePlant(settings({ taskNote })), /任务记忆/);
+    assert.throws(() => core.validatePlant(settings({ taskNote })), /备注/);
   const legacy = flower(0, { note: "legacy metadata" });
   assert.equal(core.normalizeFlower(legacy).taskNote, undefined);
   assert.equal(legacy.note, "legacy metadata");
@@ -217,7 +217,7 @@ test("a flower keeps its task through bloom, while private notes are excluded fr
   assert.equal(state.garden[0].taskNote, "事后回看");
   state = change(state, { type: "note", id: "new-flower", note: "" }, 60000);
   assert.equal(state.garden[0].taskNote, "");
-  assert.throws(() => change(state, { type: "note", id: "missing", note: "x" }), /不存在/);
+  assert.throws(() => change(state, { type: "note", id: "missing", note: "x" }), /找不到这朵花了/);
 });
 
 test("achievement baselines are verified now, not backdated, and deletion never revokes earned facts", () => {
@@ -319,7 +319,7 @@ test("failed baseline writes preserve the old row and can recover without partia
     if (fail && method === "db.execute" && params.sql.startsWith("UPDATE")) throw new Error("SQLITE_FULL: database or disk is full");
   };
   const store = createStore(host.call);
-  await assert.rejects(store.load(), /存储空间不足/);
+  await assert.rejects(store.load(), /存储空间满了/);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   fail = false;
   const recovered = await store.load();
@@ -376,7 +376,7 @@ test("a failed bloom rolls back its achievement increment, and competing retry c
     await first.apply({ type: "tick", sessionId: "worker" }, now);
   const before = host.db.prepare("SELECT value FROM garden_store WHERE key = 'state'").get().value;
   host.db.exec("CREATE TRIGGER abort_new_bloom BEFORE INSERT ON garden_plants BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
-  await assert.rejects(first.apply({ type: "tick", sessionId: "worker" }, 60000), /存储空间不足/);
+  await assert.rejects(first.apply({ type: "tick", sessionId: "worker" }, 60000), /存储空间满了/);
   assert.equal(host.db.prepare("SELECT value FROM garden_store WHERE key = 'state'").get().value, before);
   host.db.exec("DROP TRIGGER abort_new_bloom");
   const results = await Promise.all([
@@ -486,23 +486,21 @@ test("the guard rejects dropping any protected field but permits other keys and 
 test("the expanded catalog keeps four original identities and supplies fifty-two distinct, explainable achievements", () => {
   assert.equal(core.ACHIEVEMENTS.length, 52);
   assert.equal(new Set(core.ACHIEVEMENTS.map((item) => item.id)).size, 52);
-  assert.deepEqual(core.ACHIEVEMENTS.slice(0, 4).map(({ id, name, badge }) => ({ id, name, badge })), [
-    { id: "first-bloom", name: "第一朵花", badge: 0 },
-    { id: "ten-blooms", name: "小小花匠", badge: 1 },
-    { id: "all-species", name: "八色收藏", badge: 2 },
-    { id: "hundred-blooms", name: "百花成园", badge: 3 },
-  ]);
+  const byId = new Map(core.ACHIEVEMENTS.map((item) => [item.id, item]));
+  assert.deepEqual(["first-bloom", "ten-blooms", "all-species", "hundred-blooms"].map((id) => [byId.get(id).metric, byId.get(id).target]),
+    [["blooms", 1], ["blooms", 10], ["species", 8], ["blooms", 100]]);
+  assert.equal(new Set(core.ACHIEVEMENTS.map((item) => item.name)).size, 52);
   assert.deepEqual(core.ACHIEVEMENTS.filter((item) => item.metric === "blooms").map((item) => item.target).sort((a, b) => a - b),
     [1, 5, 10, 25, 50, 100, 250, 500, 1000]);
   assert.deepEqual(core.ACHIEVEMENTS.filter((item) => item.metric === "species").map((item) => item.target).sort((a, b) => a - b), [2, 4, 8]);
   for (const item of core.ACHIEVEMENTS) {
-    assert.ok(item.condition.length > 0 && item.description.length > 0);
+    assert.ok(item.name.length > 0 && item.condition.length > 0);
     if (["speciesBloom", "hiddenSpeciesBloom"].includes(item.metric)) {
       assert.equal(item.id, item.metric === "speciesBloom" ? "first-" + item.species : "hidden-" + item.species + "-first");
       assert.equal(item.badge, null);
       assert.equal(item.target, 1);
       assert.ok(core.SPECIES.some((entry) => entry.id === item.species));
-    } else assert.ok(Number.isInteger(item.badge) && item.badge >= 0 && item.badge <= 3);
+    } else assert.ok(Number.isInteger(item.badge) && item.badge >= 0 && item.badge <= 7);
   }
 });
 
@@ -600,7 +598,7 @@ test("a failed catalog upgrade preserves the original 0.11 row and retries witho
     if (fail && method === "db.execute" && params.sql.startsWith("UPDATE")) throw new Error("database or disk is full");
   };
   const store = createStore(host.call);
-  await assert.rejects(store.load(), /存储空间不足/);
+  await assert.rejects(store.load(), /存储空间满了/);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   fail = false;
   const recovered = await store.load();
@@ -637,7 +635,7 @@ test("a future achievement catalog revision fails closed instead of replacing ne
   });
   const before = host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get();
   const store = createStore(host.call);
-  await assert.rejects(store.load(), /收藏成就版本不支持/);
-  await assert.rejects(store.apply({ type: "notifications", enabled: false }), /收藏成就版本不支持/);
+  await assert.rejects(store.load(), /这个版本读不了/);
+  await assert.rejects(store.apply({ type: "notifications", enabled: false }), /这个版本读不了/);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
 });

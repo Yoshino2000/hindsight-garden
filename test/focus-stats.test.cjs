@@ -257,7 +257,7 @@ test("invalid statistic schemas, duplicate identities and inconsistent sums stop
   ]) {
     const attempted = { ...state, focusStats: { ...state.focusStats, ...delta } };
     const before = JSON.stringify(attempted);
-    assert.throws(() => core.normalizeState(attempted), /统计/);
+    assert.throws(() => core.normalizeState(attempted), /种花时长/);
     assert.equal(JSON.stringify(attempted), before);
   }
 });
@@ -300,7 +300,7 @@ test("a failed bloom rolls back statistics and every archive change, then retrie
   for (let now = 10000; now <= 50000; now += 10000) await first.apply({ type: "tick", sessionId: SID }, now);
   const before = host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get();
   host.db.exec("CREATE TRIGGER fail_bloom BEFORE INSERT ON garden_plants BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
-  await assert.rejects(first.apply({ type: "tick", sessionId: SID }, MINUTE), /存储空间不足/);
+  await assert.rejects(first.apply({ type: "tick", sessionId: SID }, MINUTE), /存储空间满了/);
   assert.deepEqual(host.db.prepare("SELECT value, version FROM garden_store WHERE key = 'state'").get(), before);
   assert.equal(host.db.prepare("SELECT COUNT(*) AS count FROM garden_plants").get().count, 0);
   host.db.exec("DROP TRIGGER fail_bloom");

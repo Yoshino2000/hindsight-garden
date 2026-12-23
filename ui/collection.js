@@ -3,46 +3,45 @@
   "use strict";
   const t = root.GardenI18n?.t || ((key, ...values) => key.replace(/\{(\d+)\}/g, (match, index) => index < values.length ? String(values[index]) : match));
 
+  // Each theme is a set of pictures in assets/scene; prop is its cell in assets/collection/props.png.
   const THEMES = [
-    { id: "meadow", name: t("草木晴日"), description: t("原来的清浅绿意"), achievement: null, cell: null },
-    { id: "rain", name: t("雨后小憩"), description: t("青绿色雨后花园、叶伞长椅、苔石鸟浴和陶蛙"), achievement: "first-bloom", cell: 0 },
-    { id: "dusk", name: t("晚灯花园"), description: t("紫暮花园、暖灯拱椅、木鸟屋和小小丰收角"), achievement: "ten-blooms", cell: 1 },
-    { id: "blossom", name: t("樱枝来信"), description: t("春樱和风花园、鸟居、神社石灯笼和竹筒手水钵"), achievement: "all-species", cell: 2 },
+    { id: "meadow", name: t("晴天"), achievement: null },
+    { id: "rain", name: t("雨天"), achievement: "first-bloom", need: t("开出 1 朵花") },
+    { id: "dusk", name: t("傍晚"), achievement: "ten-blooms", need: t("开出 10 朵花") },
+    { id: "blossom", name: t("樱花"), achievement: "all-species", need: t("8 种花都开过") },
   ];
   const ACHIEVEMENT_GROUPS = [
     {
-      id: "bloom-collection", name: t("花开成园"),
+      id: "bloom-collection", name: t("开花总数"),
       ids: ["first-bloom", "five-blooms", "ten-blooms", "twenty-five-blooms", "fifty-blooms",
         "hundred-blooms", "two-hundred-fifty-blooms", "five-hundred-blooms", "thousand-blooms"],
       metals: ["white", "white", "blue", "blue", "purple", "purple", "gold", "gold", "rainbow"],
     },
     {
-      id: "species-collection", name: t("多彩收藏"), ids: ["two-species", "four-species", "all-species"],
+      id: "species-collection", name: t("种过的品种"), ids: ["two-species", "four-species", "all-species"],
       metals: ["white", "purple", "rainbow"],
     },
     {
-      id: "focus-streak", name: t("一段心流"), ids: ["streak-5m", "streak-15m", "streak-25m", "streak-45m", "streak-60m"],
+      id: "focus-streak", name: t("连续最长"), ids: ["streak-5m", "streak-15m", "streak-25m", "streak-45m", "streak-60m"],
       metals: ["white", "blue", "purple", "gold", "rainbow"],
     },
     {
-      id: "focus-total", name: t("时光积累"), ids: ["focus-1h", "focus-5h", "focus-10h", "focus-25h", "focus-50h"],
+      id: "focus-total", name: t("累计时长"), ids: ["focus-1h", "focus-5h", "focus-10h", "focus-25h", "focus-50h"],
       metals: ["white", "blue", "purple", "gold", "rainbow"],
     },
     {
-      id: "focus-categories", name: t("各有所长"), ids: ["categories-2x10m", "categories-3x10m", "categories-5x10m"],
+      id: "focus-categories", name: t("用过的分类"), ids: ["categories-2x10m", "categories-3x10m", "categories-5x10m"],
       metals: ["white", "purple", "rainbow"],
     },
+    { id: "hidden-blooms", name: t("稀有色的花"), ids: ["hidden-first", "hidden-5", "hidden-10", "hidden-25", "hidden-50"], metals: ["white", "blue", "purple", "gold", "rainbow"] },
+    { id: "hidden-species", name: t("开出稀有色的品种"), ids: ["hidden-species-2", "hidden-species-4", "hidden-species-8"], metals: ["white", "purple", "rainbow"] },
   ];
-  ACHIEVEMENT_GROUPS.push(
-    { id: "hidden-blooms", name: t("梦色花笺"), ids: ["hidden-first", "hidden-5", "hidden-10", "hidden-25", "hidden-50"], metals: ["white", "blue", "purple", "gold", "rainbow"] },
-    { id: "hidden-species", name: t("梦色图鉴"), ids: ["hidden-species-2", "hidden-species-4", "hidden-species-8"], metals: ["white", "purple", "rainbow"] },
-  );
   const LEVEL_NAMES = {
-    none: t("尚未获得"), white: t("白阶"), blue: t("蓝阶"), purple: t("紫阶"), gold: t("金阶"), rainbow: t("彩阶"),
+    none: t("还没拿到"), white: t("白色"), blue: t("蓝色"), purple: t("紫色"), gold: t("金色"), rainbow: t("彩虹色"),
   };
   const NAME_TASKS = [
-    t("论文阅读"), t("写作整理"), t("课程学习"), t("代码创作"), t("项目推进"),
-    t("资料查阅"), t("娱乐休息"), t("游戏放松"), t("灵感速记"), t("日常充电"),
+    t("读论文"), t("写作"), t("上课"), t("写代码"), t("做项目"),
+    t("查资料"), t("看视频"), t("玩游戏"), t("记笔记"), t("看书"),
   ];
 
   function theme(value, earned = {}) {
@@ -58,15 +57,20 @@
       : t("{0} 分钟", minutes);
   }
 
+  // Minutes stop mattering after ten hours.
+  function longTime(ms) {
+    return ms < 10 * 3600000 ? totalTime(ms) : t("{0} 小时", Math.floor(ms / 3600000));
+  }
+
   function planLabel(plan, categoryName = () => "") {
     const labels = (plan.rules || []).map((rule) => {
       if (["category", "superCategory"].includes(rule.type))
-        return categoryName(rule) || rule.label || rule.value || t("待选类别");
-      return `${rule.type === "app" ? t("程序") : t("网站")} ${rule.value || t("待填写")}`;
+        return categoryName(rule) || rule.label || rule.value || t("没选分类");
+      return `${rule.type === "app" ? t("应用") : t("网站")} ${rule.value || t("没填")}`;
     });
     const duration = Number.isSafeInteger(Number(plan.targetMinutes)) && Number(plan.targetMinutes) > 0
-      ? t("{0} 分钟", plan.targetMinutes) : t("待定时长");
-    return `${plan.name?.trim() || t("未命名方案")} · ${[...new Set(labels)].join("、") || t("待选类别")} · ${duration}`;
+      ? t("{0} 分钟", plan.targetMinutes) : t("没设时长");
+    return t("{0}（{1}，{2}）", plan.name?.trim() || t("没起名"), [...new Set(labels)].join(t("、")) || t("没选分类"), duration);
   }
 
   // Grouping is presentation only: every tier retains its own persistent id and earn date.
@@ -137,7 +141,7 @@
   }
 
   function suggestName(speciesName, categoryLabels = [], previousName = "", random = Math.random) {
-    const flower = typeof speciesName === "string" && speciesName.trim() ? speciesName.trim() : t("小花");
+    const flower = typeof speciesName === "string" && speciesName.trim() ? speciesName.trim() : t("花");
     const categories = [...new Set((Array.isArray(categoryLabels) ? categoryLabels : [])
       .filter((value) => typeof value === "string").map((value) => value.trim()).filter(Boolean))];
     const candidates = [...new Set((categories.length ? categories : NAME_TASKS).map((task) => {
@@ -155,7 +159,7 @@
     return pool[index];
   }
 
-  const api = { THEMES, theme, totalTime, planLabel, achievementGroups, suggestName };
+  const api = { THEMES, theme, totalTime, longTime, planLabel, achievementGroups, suggestName };
   root.GardenCollection = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : self);

@@ -1,0 +1,6 @@
+Low-resolution pixel art sprites for a 16-bit console farming game. The attached picture shows the garden they belong to: same palette family, same thick dark outline in a dark version of the local colour, same light from the upper left, same drawing style. Every art pixel is one crisp square block, all on one grid. No anti-aliasing, no gradients, no blur, no glow, no half-transparent pixels. No faces on objects. Transparent background. No ground, no cast shadow, no text, no letters, no numbers, no frame, no badge plate behind the icons.
+Three separate garden objects in ONE row, evenly spaced with wide empty gaps, each about 40 blocks wide and at most 36 blocks tall, all standing on the same baseline. Wide canvas, about 5:2.
+Left to right:
+1. a small green frog sitting under one big green leaf that stands up like an umbrella, with a few rain drops on the leaf
+2. two orange pumpkins of different size next to a small woven basket with red apples
+3. a low old Japanese stone garden lantern of grey stone with a little moss, with a few fallen pink cherry petals at its foot

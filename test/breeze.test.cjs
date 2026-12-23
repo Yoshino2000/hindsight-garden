@@ -32,7 +32,7 @@ test("a whole garden shares one random 3–10 second gust clock with no per-flow
     assert.equal(f.timers.size, 1);
     f.advance(6499); assert.equal(f.grid.dataset.breeze, undefined);
     f.advance(1); assert.equal(f.grid.dataset.breeze, "a");
-    assert.equal(f.writes.length, 4, "Only the common grid variables are written");
+    assert.equal(f.writes.length, 3, "Only the common grid variables are written");
     assert.equal(f.timers.size, 1);
     f.advance(B.DURATION); assert.equal(f.grid.dataset.breeze, undefined);
     f.advance(6500); assert.equal(f.grid.dataset.breeze, "b");

@@ -9,7 +9,7 @@
   // SQLite accepts at most 1000 JSON container levels. The existing hot delta adds
   // three around each record: state object, _archive object and upserts array.
   const ARCHIVE_JSON_DEPTH = 997;
-  const DEEP_ARCHIVE_ERROR = "这条旧收藏的额外数据嵌套过深，暂时只能查看或移除，无法改名或编辑备注；原始记录已保留。";
+  const DEEP_ARCHIVE_ERROR = "这朵花是旧版记录，改不了，还能看也能拔掉";
   const ARCHIVE_PAGE = "WITH batch AS (SELECT id, value FROM garden_plants WHERE id > ? ORDER BY id LIMIT ?), sized AS (SELECT id, value, SUM(length(CAST(value AS BLOB)) + length(CAST(id AS BLOB)) + 128) OVER (ORDER BY id) AS bytes, ROW_NUMBER() OVER (ORDER BY id) AS item FROM batch) SELECT id, value FROM sized WHERE bytes <= ? OR item = 1 ORDER BY id";
   const TABLES = [
     "CREATE TABLE IF NOT EXISTS garden_store (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL)",
@@ -26,7 +26,7 @@
     ...["INSERT", "UPDATE", "DELETE"].map((action) =>
       "CREATE TRIGGER IF NOT EXISTS garden_archive_" + action.toLowerCase() + " AFTER " + action + " ON garden_plants BEGIN UPDATE garden_archive_meta SET version = version + 1 WHERE key = 'archive'; END",
     ),
-    // These are ordinary main-database triggers, allowed by Hindsight's SQLite authorizer.
+    // These are ordinary main-database triggers, allowed by Backglance's SQLite authorizer.
     // json_each reads the old garden directly: migration never binds a second giant state string.
     "CREATE TRIGGER IF NOT EXISTS garden_commit_v2 AFTER UPDATE OF value ON garden_store WHEN NEW.key = 'state' AND json_extract(NEW.value, '$.schema') = 2 AND (json_extract(OLD.value, '$.schema') = 1 OR json_type(NEW.value, '$._archive') = 'object') BEGIN INSERT INTO garden_plants (id, value) SELECT json_extract(value, '$.id'), value FROM json_each(OLD.value, '$.garden') WHERE json_extract(OLD.value, '$.schema') = 1; INSERT INTO garden_plants (id, value) SELECT json_extract(value, '$.id'), value FROM json_each(NEW.value, '$._archive.upserts') WHERE 1 ON CONFLICT(id) DO UPDATE SET value = excluded.value; DELETE FROM garden_plants WHERE id IN (SELECT value FROM json_each(NEW.value, '$._archive.deleted')); UPDATE garden_store SET value = json_remove(NEW.value, '$._archive') WHERE key = NEW.key AND version = NEW.version; END",
   ];
@@ -86,11 +86,11 @@
   function bytes(value) { return new TextEncoder().encode(value).length; }
 
   function createStore(hostCall, options = {}) {
-    if (typeof hostCall !== "function") throw new Error("请在 Hindsight 中打开时光花园。");
+    if (typeof hostCall !== "function") throw new Error("要在 Backglance 里打开");
     const timeoutMs = options.timeoutMs || 8000;
     const readonlyArchive = options.readonlyArchive === true;
     const random = options.random === undefined ? Math.random : options.random;
-    if (typeof random !== "function") throw new Error("隐藏配色随机来源不正确。");
+    if (typeof random !== "function") throw new Error("选稀有色时出错了");
     let readyPromise;
     let archiveCache = null;
     let activeRollCandidate = null;
@@ -116,14 +116,14 @@
 
     function call(method, params) {
       return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("连接 Hindsight 超时，已暂停计时；请重新打开插件检查。")), timeoutMs);
+        const timer = setTimeout(() => reject(new Error("连不上 Backglance，计时停了，关掉插件再打开试试")), timeoutMs);
         Promise.resolve().then(() => hostCall(method, params)).then(
           (value) => { clearTimeout(timer); resolve(value); },
           (error) => {
             clearTimeout(timer);
             const message = String(error?.message || error);
             if (/database or disk is full|SQLITE_FULL/i.test(message + " " + String(error?.code || ""))) {
-              reject(new Error("花园存储空间不足，已有记录已保留，本次操作未完成。"));
+              reject(new Error("插件存储空间满了，这次没存上，之前的记录都还在"));
             } else {
               reject(error instanceof Error ? error : new Error(message));
             }
@@ -142,7 +142,7 @@
     }
 
     function rows(value) {
-      if (!Array.isArray(value)) throw new Error("花园存储返回了无法识别的数据，已停止写入。");
+      if (!Array.isArray(value)) throw new Error("读出来的数据有问题，先不保存了");
       return value;
     }
 
@@ -153,34 +153,34 @@
         params: ["state", "archive"],
       }));
       if (result.length !== 1 || !Number.isSafeInteger(result[0].archiveVersion) || result[0].archiveVersion < 0)
-        throw new Error("花园归档版本损坏，请保留数据并检查。");
+        throw new Error("存档的版本号不对，原来的数据没变");
       const row = result[0];
       if (row.value === null && row.version === null) {
         return { state: root.GardenCore.initialState(), version: null, archiveVersion: row.archiveVersion, legacy: false };
       }
       if (!Number.isSafeInteger(row.version) || row.version < 0)
-        throw new Error("花园存储版本损坏，请保留数据并检查。");
+        throw new Error("院子的版本号不对，原来的数据没变");
       let value;
       try { value = JSON.parse(row.value); }
-      catch (_) { throw new Error("花园数据损坏，已停止写入以保留原数据。"); }
+      catch (_) { throw new Error("院子数据坏了，已停止保存"); }
       if (!value || ![1, 2].includes(value.schema) || !Array.isArray(value.garden))
-        throw new Error("花园数据格式或版本不支持，请保留数据，勿覆盖。");
+        throw new Error("这个版本打不开院子，先更新插件，别清除插件数据");
       if (value.schema === 2 && (value.garden.length || Object.hasOwn(value, "_archive")))
-        throw new Error("花园归档状态不完整，请保留数据并检查。");
+        throw new Error("院子数据不完整，原来的数据没变");
       return { state: root.GardenCore.normalizeState(value), version: row.version,
         archiveVersion: row.archiveVersion, legacy: value.schema === 1 };
     }
 
     async function commit(state, saved, delta = { upserts: [], deleted: [] }) {
       if (saved.version !== null && !Number.isSafeInteger(saved.version + 1))
-        throw new Error("花园存储版本已到上限，已有记录已保留，请备份后检查。");
+        throw new Error("院子保存次数到上限了，先备份数据");
       const archiveChanges = delta.upserts.length + delta.deleted.length + (saved.legacy ? saved.state.garden.length : 0);
       if (!Number.isSafeInteger(saved.archiveVersion + archiveChanges))
-        throw new Error("花园归档版本已到上限，已有记录已保留，请备份后检查。");
+        throw new Error("数据保存次数到上限了，先备份数据");
       const hot = { ...state, schema: 2, garden: [] };
       if (delta.upserts.length || delta.deleted.length) hot._archive = delta;
       const json = JSON.stringify(hot);
-      if (bytes(json) > ROW_BYTES) throw new Error("单条花园状态超出存储接口限制，已保留原数据。");
+      if (bytes(json) > ROW_BYTES) throw new Error("内容太大，没存下来，原来的数据没变");
       const result = saved.version === null
         ? await call("db.execute", {
             sql: "INSERT OR IGNORE INTO garden_store (key, value, version) SELECT ?, ?, 0 WHERE (SELECT version FROM garden_archive_meta WHERE key = 'archive') = ?",
@@ -225,7 +225,7 @@
         // SAME archive revision as the hot-row CAS, rather than scanning it on every worker tick.
         await commit(withActiveRoll(await withArchiveCollection(saved.state)), saved);
       }
-      throw new Error("花园升级正遇到并发更新，请稍后重试。");
+      throw new Error("院子数据正在升级，等几秒再试");
     }
 
     async function withArchiveCollection(state) {
@@ -235,7 +235,7 @@
       }));
       if (summary.length > root.GardenCore.SPECIES.length || summary.some((item) =>
         typeof item.species !== "string" || !Number.isSafeInteger(item.count) || item.count < 1))
-        throw new Error("无法核验收藏成就，已保留原数据。");
+        throw new Error("奖牌记录对不上，原来的数据没变");
       return root.GardenCore.initializeCollection(state,
         summary.reduce((total, item) => total + item.count, 0),
         summary.map((item) => item.species), Date.now());
@@ -243,12 +243,12 @@
 
     function readFlower(row) {
       if (!row || typeof row.id !== "string" || typeof row.value !== "string" || bytes(row.value) > ROW_BYTES)
-        throw new Error("花园中有无法读取的收藏记录，请保留原数据。");
+        throw new Error("有些花的记录读不出来，原来的数据没变");
       let value;
       try { value = JSON.parse(row.value); }
-      catch (_) { throw new Error("花园收藏数据损坏，已停止写入。"); }
+      catch (_) { throw new Error("有一朵花的数据坏了，已停止保存"); }
       const valid = root.GardenCore.normalizeFlower(value);
-      if (valid.id !== row.id) throw new Error("花园收藏标识不一致，请保留原数据。");
+      if (valid.id !== row.id) throw new Error("有一朵花的编号对不上，原来的数据没变");
       // Preserve any older extra metadata; validation never turns migration into data pruning.
       return { ...value, ...valid };
     }
@@ -257,7 +257,7 @@
       const result = rows(await call("db.query", {
         sql: "SELECT id, value FROM garden_plants WHERE id = ?", params: [id],
       }));
-      if (result.length > 1) throw new Error("花园收藏标识重复。");
+      if (result.length > 1) throw new Error("读到了两朵编号相同的花");
       return result.length ? readFlower(result[0]) : null;
     }
 
@@ -265,7 +265,7 @@
       for (let attempt = 0; attempt < 5; attempt++) {
         const first = await readHot();
         if (archiveCache && archiveCache.revision === first.archiveVersion) {
-          if (first.state.active && archiveCache.ids.has(first.state.active.id)) throw new Error("花园植物标识重复。");
+          if (first.state.active && archiveCache.ids.has(first.state.active.id)) throw new Error("两朵花的编号重复了，原来的数据没变");
           return { ...first.state, garden: readonlyArchive ? archiveCache.plants : clone(archiveCache.plants) };
         }
         const plants = [];
@@ -273,14 +273,14 @@
         let cursor = "";
         while (true) {
           // Bound both rows and approximate encoded JSON bytes; even unusually large legacy
-          // metadata cannot make a page exceed Hindsight's 10 MB response limit.
+          // metadata cannot make a page exceed Backglance's 10 MB response limit.
           const batch = rows(await call("db.query", {
             sql: ARCHIVE_PAGE, params: [cursor, PAGE_ROWS, RESULT_BYTES],
           }));
           if (!batch.length) break;
           for (const row of batch) {
             const plant = readFlower(row);
-            if (ids.has(plant.id)) throw new Error("花园收藏分页返回了重复记录。");
+            if (ids.has(plant.id)) throw new Error("同一朵花读了两次，再试一次");
             ids.add(plant.id);
             plants.push(plant);
           }
@@ -288,14 +288,14 @@
         }
         const latest = await readHot();
         if (latest.archiveVersion !== first.archiveVersion) continue;
-        if (latest.state.active && ids.has(latest.state.active.id)) throw new Error("花园植物标识重复。");
+        if (latest.state.active && ids.has(latest.state.active.id)) throw new Error("两朵花的编号重复了，原来的数据没变");
         // Another overlapping load may already have published this same revision.
         if (archiveCache?.revision === latest.archiveVersion)
           return { ...latest.state, garden: readonlyArchive ? archiveCache.plants : clone(archiveCache.plants) };
         archiveCache = { revision: latest.archiveVersion, plants: readonlyArchive ? freezeTree(plants) : plants, ids };
         return { ...latest.state, garden: readonlyArchive ? archiveCache.plants : clone(plants) };
       }
-      throw new Error("花园收藏正在频繁变化，请稍后重试。");
+      throw new Error("院子数据一直在变，等几秒再试");
     }
 
     async function apply(input, now = Date.now(), options = {}) {
@@ -326,7 +326,7 @@
         if (input.type !== "plant" && result.state.active && result.state.active.variantRoll === undefined &&
             result.state.active.id !== state.active?.id)
           result.state = withActiveRoll(result.state);
-        if (input.type === "plant" && await findFlower(result.state.active.id)) throw new Error("植物标识重复。");
+        if (input.type === "plant" && await findFlower(result.state.active.id)) throw new Error("这朵花的编号被占用了，再试一次");
         if (input.type === "plant" && plantRoll === undefined) {
           plantRoll = drawRoll();
           result.state.active.variantRoll = plantRoll;
@@ -336,13 +336,13 @@
           const plant = existing?.id === value.id ? { ...existing, ...value } : value;
           const json = archiveJson(plant);
           if (existing && json === archiveJson(existing)) continue;
-          if (bytes(json) > ROW_BYTES) throw new Error("单株收藏记录超出存储接口限制，已保留原数据。");
+          if (bytes(json) > ROW_BYTES) throw new Error("这朵花的记录太大，没存下来，原来的数据没变");
           upserts.push(plant);
         }
         const deleted = existing && !result.state.garden.some((plant) => plant.id === existing.id) ? [existing.id] : [];
         if (await commit(result.state, saved, { upserts, deleted })) return { ...result, partial: true };
       }
-      throw new Error("花园正被其他窗口更新，请稍后重试。");
+      throw new Error("另一个窗口正在改院子，等几秒再试");
     }
 
     return { load, apply };

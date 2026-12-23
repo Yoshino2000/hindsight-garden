@@ -1,4 +1,4 @@
-// The current pot on Hindsight's island. Hindsight draws the island and counts the timer down, so
+// The current pot on Backglance's island. Backglance draws the island and counts the timer down, so
 // the worker only sends a new layout when what it shows changes: another plant, stage, growing or
 // not, the language, or a remaining time that drifted. The last plugin to call island.show holds
 // the island, so sending less also leaves it to other plugins such as Focus for longer.
@@ -15,12 +15,12 @@
     cosmos: "#e88fc0",
     lily: "#f0a8c0",
   };
-  const STAGES = ["种子", "发芽", "长叶", "花苞", "开花"];
+  const STAGES = ["种子", "发芽", "长叶", "长花苞", "开花"];
   const DRIFT_MS = 3000;
   const RETRY_MS = 30000;
   const CALL_MS = 8000;
 
-  // Hindsight measures text by display width: wide (CJK, emoji) characters count 2.
+  // Backglance measures text by display width: wide (CJK, emoji) characters count 2.
   function isWide(code) {
     return (code >= 0x1100 && code <= 0x115f) || (code >= 0x231a && code <= 0x231b) ||
       (code >= 0x23e9 && code <= 0x23f3) || (code >= 0x2600 && code <= 0x27bf) ||
@@ -67,7 +67,7 @@
     const start = now - (plant.targetMs - left);
     const timer = { type: "timer", start: iso(start), end: iso(now + left), color };
     if (!growing) timer.pausedAt = iso(now);
-    const status = growing ? t("正在生长") : state.paused ? t("已暂停") : t("暂未生长");
+    const status = growing ? t("正在长") : state.paused ? t("已暂停") : t("没在长");
     const stageName = t(STAGES[stage]);
     const name = fit(plant.name, 12) || fit(t(species.name), 12);
     return {
@@ -86,7 +86,7 @@
           timer,
           state.paused ? { type: "button", id: "resume", icon: "Play" } : { type: "button", id: "pause", icon: "Pause" },
         ],
-        bottomRight: { type: "text", text: [{ text: fit(t("目标 {0}", minutesText(plant.targetMs, t)), 20), dim: true }] },
+        bottomRight: { type: "text", text: [{ text: fit(t("共 {0}", minutesText(plant.targetMs, t)), 20), dim: true }] },
       },
     };
   }

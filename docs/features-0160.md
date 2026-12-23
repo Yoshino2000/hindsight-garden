@@ -19,11 +19,11 @@
 
 实际抽签发生在种下新盆栽时；没有随机签的旧活动盆栽在升级时取得一次。随机签先持久保存，开花时才揭晓结果。刷新、重启或 CAS 写入重试不重新抽签。旧成熟花没有隐藏结果时保持普通配色，不回抽，也不按旧记录补造隐藏发现。
 
-![八种普通配色与八种隐藏配色](screenshots/hidden-colors.jpg)
+![八种普通配色与八种隐藏配色](screenshots/before-0.24/hidden-colors.jpg)
 
 上图是人工安排的效果对照，不是概率抽样结果，也不表示开 16 朵花就会得到其中 8 朵隐藏花。
 
-![隐藏花的单花详情](screenshots/hidden-detail.jpg)
+![隐藏花的单花详情](screenshots/before-0.24/hidden-detail.jpg)
 
 ## 52 级，26 张卡片
 
@@ -49,9 +49,9 @@
 
 界面、动态提示、植物图鉴、成就说明与内置通知模板均使用离线文本。你原来的花名、任务备注、方案名和 Hindsight 分类名保留原文，不随界面语言翻译或改写。改变环境语言后重新打开插件。
 
-![真实英文页面：模拟宿主中一分钟生长的双列盆栽](screenshots/interface-en.jpg)
+![真实英文页面：模拟宿主中一分钟生长的双列盆栽](screenshots/before-0.24/interface-en.jpg)
 
-![真实日文页面：隐藏收藏成就](screenshots/interface-ja.jpg)
+![真实日文页面：隐藏收藏成就](screenshots/before-0.24/interface-ja.jpg)
 
 新英文、日文截图来自实际本地化页面；较早的种植、生长和图鉴截图仍有中文例图。语言截图不等同于原生 Hindsight 或系统通知验证。
 
@@ -61,9 +61,9 @@
 
 晚灯花园的背景、草坪和侧面略暗，原贴图中的三盏灯增加局部暖光，配合草地映照和低频萤火。不会给整株花施加暗色滤镜，也不在花圃上铺一层大光幕。
 
-![持续少量降雨的雨后小憩](screenshots/rain.jpg)
+![持续少量降雨的雨后小憩](screenshots/before-0.24/rain.jpg)
 
-![背景稍暗、三处暖灯的晚灯花园](screenshots/dusk.jpg)
+![背景稍暗、三处暖灯的晚灯花园](screenshots/before-0.24/dusk.jpg)
 
 四主题原有水波、反光和荷叶微漂保留。所有特效仍是低负载 CSS 与固定装饰节点，没有新增逐帧 JavaScript 或计时器。关闭动效、隐藏页面、离开花园页签和系统减少动态设置继续生效；缩略图保持静态。
 

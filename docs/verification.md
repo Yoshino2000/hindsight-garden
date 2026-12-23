@@ -1,10 +1,28 @@
 # Verification
 
-Version: **0.23.0**. Basic functionality is usable; development and iteration continue. This is an experimental personal plugin, not an exhaustive or security-audited release.
+Version: **0.24.0**. Basic functionality is usable; development and iteration continue. This is an experimental personal plugin, not an exhaustive or security-audited release.
 
 Verified across 2026-10-25/26 using Node 24.15.0, Python 3.14.4 and connected desktop Chrome. No native computer-control automation was used.
 
-## Current 0.23.0 results
+## Current 0.24.0 results
+
+Verified on 2026-12-22 using Node 24.18.1, Python 3.13.12 and Chromium with the simulated host, on macOS, with synthetic data only.
+
+- **249 automated tests pass, zero skipped.** Tests of old wording and the old isometric layout were rewritten. New cases cover the plots, the flower sizes, what the yard gains at 5, 20, 50, 100 and 200 hours, art sizes, and that every sentence in the sources has an English and a Japanese translation.
+- One database was opened by 0.23.0, then by 0.24.0, then by 0.23.0 again. All flowers were identical, and plans, the growing pot, settings, badges, state fields, schema and achievement revision were kept. Removing a flower in 0.24.0 was saved, and 0.23.0 opened the result without errors.
+- Every page was captured at 360×480, 480×720 and 1100×760, light and dark, in Chinese, English and Japanese. A script found no cut-off labels and nothing outside the window.
+- Text on every page is at 4.5:1 or better in light and dark, apart from disabled buttons. Text on the picture has a dark outline and is not part of that scan.
+- Yard growth, earlier weeks, flower sizes, screenshot mode (buttons hidden, click and Escape return, focus goes back) and the top row were checked at 340, 480 and 1100 px wide. Data the plugin refuses to open shows the reason in the window.
+- The forms were clicked through at 360, 480 and 1100 px wide: planting without a category shows a message that leaves the button free, deleting a plan asks in view, and renaming, notes, **What counts** and removing close with their button and with Escape and return the focus.
+- With a page open beside the yard, the sign stayed whole in eleven window sizes from 1000×620 to 1920×1080. At 1000×800 the left edge of the pot is cut.
+- Rain, evening and cherry blossoms with birds and butterflies were captured with animation on.
+- `scripts/package.py` built the ZIP and checked its file list, art sizes and page links.
+
+Installed over 0.23.0 in native Backglance 0.14.2 on macOS on 2026-12-22, from the ZIP through its own dialog. The flower and both badges were still there and nothing was logged as an error. The yard, planting, album and settings pages were looked at in light mode. That turned up the number arrows, the pale empty date and a wrong sentence in a week without flowers; all three are fixed, and the fixes were checked in WebKit and by the scripts above.
+
+Not checked: system notifications, the island and dark mode in native Backglance, Windows, and screen readers.
+
+## Previous 0.23.0 results
 
 Verified on 2026-11-01 using Node 24.15.0, Python 3.14.4 and the simulated host in the Claude desktop browser pane, with synthetic data only. The simulated host shows a plain readout of the island content with its buttons; it is not Hindsight's island.
 

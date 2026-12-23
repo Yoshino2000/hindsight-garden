@@ -20,7 +20,7 @@ let focusSequence = 0;
 let acceptFocusAfter = 0;
 const island = GardenIsland.createSync(
   (method, params) => hindsight.call(method, params),
-  (error) => console.error("时光花园岛：", error),
+  (error) => console.error("时光花园（岛）：", error),
 );
 
 function i18nFor(state) {
@@ -36,7 +36,7 @@ async function notify(body) {
       ),
       new Promise((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error("开花通知请求超时，系统是否接收尚不确定。")),
+          () => reject(new Error("开花通知发出去以后没有回应。")),
           8000,
         );
       }),
@@ -103,7 +103,7 @@ function later(job) {
         message: String(error.message || error),
       });
     } catch (saveError) {
-      console.error("时光花园存储：", saveError);
+      console.error("时光花园（存储）：", saveError);
     }
   });
   return queue;

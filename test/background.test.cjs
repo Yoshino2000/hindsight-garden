@@ -532,8 +532,8 @@ test("background bloom notifications follow English, Japanese and fallback syste
     await live.grow(60000);
     assert.equal(host.notifications.length, 1);
     assert.equal(host.notifications[0].body, language === "ja-JP"
-      ? "「阅读绣球」が咲きました！庭を見に来てください。"
-      : "“阅读绣球” has bloomed! Come see your garden.");
+      ? "「阅读绣球」が咲きました"
+      : "“阅读绣球” bloomed.");
     assert.equal((await live.store.load()).garden[0].name, "阅读绣球");
   }
 });
@@ -546,7 +546,7 @@ test("a chosen interface language overrides the system language for bloom notifi
   t.after(() => live.close());
   await live.focus({ app: "reader" });
   await live.grow(60000);
-  assert.equal(host.notifications[0].body, "「阅读绣球」が咲きました！庭を見に来てください。");
+  assert.equal(host.notifications[0].body, "「阅读绣球」が咲きました");
 });
 
 test("the island follows the pot, and its pause button pauses and resumes growth", async (t) => {

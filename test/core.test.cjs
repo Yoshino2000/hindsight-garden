@@ -425,7 +425,7 @@ test("the interface language is saved only when chosen and old values are droppe
   assert.equal(core.normalizeState(JSON.parse(JSON.stringify(state))).language, "ja");
   state = change(state, { type: "language", language: "auto" }, 0);
   assert.equal(Object.hasOwn(state, "language"), false);
-  assert.throws(() => core.reduce(state, { type: "language", language: "fr" }, 0), /界面语言/);
+  assert.throws(() => core.reduce(state, { type: "language", language: "fr" }, 0), /「语言」设置不对/);
   assert.equal(Object.hasOwn(core.normalizeState({ ...state, language: "fr" }), "language"), false);
 });
 
@@ -442,7 +442,7 @@ test("the colour scheme and island switch are saved only when changed from the d
   state = change(state, { type: "island", enabled: true }, 0);
   assert.equal(Object.hasOwn(state, "scheme"), false);
   assert.equal(Object.hasOwn(state, "island"), false);
-  assert.throws(() => core.reduce(state, { type: "scheme", scheme: "sepia" }, 0), /配色/);
+  assert.throws(() => core.reduce(state, { type: "scheme", scheme: "sepia" }, 0), /「配色」设置不对/);
   assert.throws(() => core.reduce(state, { type: "island", enabled: "no" }, 0), /岛/);
   const odd = core.normalizeState({ ...state, scheme: "sepia", island: "off" });
   assert.equal(Object.hasOwn(odd, "scheme"), false);
@@ -742,7 +742,7 @@ test("a completed-counter overflow leaves all prior plant and effective-time dat
   state.active.progressMs = 59999;
   state.collection.totalBlooms = Number.MAX_SAFE_INTEGER;
   const before = JSON.stringify(state);
-  assert.throws(() => tick(state, 10001), /超出可保存范围/);
+  assert.throws(() => tick(state, 10001), /数量到上限/);
   assert.equal(JSON.stringify(state), before);
 });
 
@@ -782,8 +782,8 @@ test("auto-replant is off by default and can be switched on or off for the growi
   assert.equal(state.active.autoReplant, true);
   state = change(state, { type: "replant", id: "plant-1", enabled: false }, 2000);
   assert.equal(Object.hasOwn(state.active, "autoReplant"), false);
-  assert.throws(() => change(state, { type: "replant", id: "other", enabled: true }, 3000), /不在生长/);
-  assert.throws(() => change(state, { type: "replant", id: "plant-1", enabled: "yes" }, 3000), /自动续种/);
+  assert.throws(() => change(state, { type: "replant", id: "other", enabled: true }, 3000), /找不到这盆花了/);
+  assert.throws(() => change(state, { type: "replant", id: "plant-1", enabled: "yes" }, 3000), /自动再种/);
   state = grow(focus(state, "reader", 3000), 3000, 64000);
   assert.equal(state.active, null, "without the flag a bloom leaves the pot empty");
   assert.equal(Object.hasOwn(core.validatePlant(settings()), "autoReplant"), false);

@@ -1,4 +1,4 @@
-"""Local test host. Uses temporary SQLite data, never Hindsight's application data."""
+"""Local test host. Uses temporary SQLite data, never Backglance's application data."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import math
 import mimetypes
 import re
 import sqlite3
+import sys
 import tempfile
 import threading
 import time
@@ -15,21 +16,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+# The tests load this file by path, so its folder is not on the import path by itself.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from package import RUNTIME  # noqa: E402
+
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 HINDSIGHT_SOURCE = PLUGIN_ROOT.parent / "Hindsight" / "src-tauri" / "src" / "plugins" / "file_reader.rs"
-FILES = {
-    "manifest.json", "background.js", "core.js", "store.js", "garden-layout.js", "i18n.js", "island.js",
-    "ui/index.html", "ui/style.css", "ui/album.css", "ui/drawer.css", "ui/main.js", "ui/ambience.js", "ui/plant-guide.js", "ui/collection.js", "ui/features.css",
-    "assets/collection/milestones.png", "assets/collection/themes.png",
-    "ui/compact.css", "ui/achievements.css", "ui/themes.css", "ui/theme-effects.css", "ui/pond.css", "ui/focus.css", "ui/focus-status.js", "ui/variants.js", "ui/variants.css", "ui/breeze.js", "ui/breeze.css", "ui/bloom.css", "ui/glance.css", "ui/dark.css", "ui/scheme.js",
-    *(f"assets/collection/props-{theme}.png" for theme in ("rain", "dusk", "blossom")),
-    "icon.png", "assets/sunflower.png", "assets/hydrangea.png",
-    "assets/tulip.png", "assets/daisy.png",
-    "assets/rose.png", "assets/lavender.png", "assets/cosmos.png", "assets/lily.png",
-    *(f"assets/garden/{name}.png" for name in ("sunflower", "hydrangea", "tulip", "daisy", "rose", "lavender", "cosmos", "lily")),
-    *(f"assets/ambience/{name}.png" for name in ("swing", "butterfly", "bird-blue", "bird-robin", "bird-finch", "butterfly-amber", "butterfly-blue")),
-}
+FILES = set(RUNTIME)
 PLUGIN_CSP = "; ".join([
     "default-src 'none'", "script-src 'self'", "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
@@ -41,7 +35,7 @@ HOST_CSP = ("default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
             "frame-src 'self'; worker-src 'self'; connect-src 'self'; "
             "base-uri 'none'; form-action 'none'")
 
-# Synthetic categories only. Never read the user's Hindsight database for a preview.
+# Synthetic categories only. Never read the user's Backglance database for a preview.
 SUPER_CATEGORIES = [
     {"id": "work", "name": "工作", "color": "#8b5cf6", "icon": "Briefcase"},
     {"id": "leisure", "name": "娱乐", "color": "#f59e0b", "icon": "Gamepad2"},
@@ -288,7 +282,7 @@ def main():
             server.allowed_methods.add("categories.list")
         if "super_categories.read" in manifest.get("permissions", []):
             server.allowed_methods.add("super_categories.list")
-        print(f"Test host (not real Hindsight/OS notifications): http://127.0.0.1:{options.port}", flush=True)
+        print(f"Test host (not real Backglance/OS notifications): http://127.0.0.1:{options.port}", flush=True)
         print("SQLite data is temporary and will be removed when this server exits.", flush=True)
         try:
             server.serve_forever()

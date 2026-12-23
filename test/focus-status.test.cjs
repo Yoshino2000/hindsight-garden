@@ -15,7 +15,7 @@ test("mismatch explains the observed category and keeps the required rule visibl
   assert.equal(result.code, "mismatch");
   assert.match(result.summary, /游戏/);
   assert.deepEqual(result.expected, ["阅读"]);
-  assert.ok(result.observations.some(([label, value]) => label === "所属大类" && value === "娱乐"));
+  assert.ok(result.observations.some(([label, value]) => label === "大类" && value === "娱乐"));
 });
 
 test("a matching app grows even if category or domain information is unavailable", () => {
@@ -28,8 +28,8 @@ test("a matching app grows even if category or domain information is unavailable
 test("unclassified foreground activity is not asserted to be a different category", () => {
   const result = explain(state({ focus: { app: "Chrome" } }), 2000);
   assert.equal(result.code, "missing");
-  assert.match(result.summary, /缺少/);
-  assert.ok(result.observations.some(([label, value]) => label === "当前分类" && value === "未识别"));
+  assert.match(result.summary, /读不到/);
+  assert.ok(result.observations.some(([label, value]) => label === "分类" && value === "没认出来"));
 });
 
 test("stale and clock-reversed observations never display stale activity as current", () => {
@@ -37,7 +37,7 @@ test("stale and clock-reversed observations never display stale activity as curr
     const result = explain(state(), now);
     assert.equal(result.code, "stale");
     assert.equal(result.fresh, false);
-    assert.deepEqual(result.observations, [["前台信息", "等待更新"]]);
+    assert.deepEqual(result.observations, [["当前", "还没收到"]]);
   }
 });
 
@@ -60,17 +60,17 @@ test("deleted-category explanations keep an enabled interruption penalty visible
   source.active.penalty.enabled = true;
   source.interruption = { applied: false };
   const catalogs = { category: [] };
-  assert.match(explain(source, 2000, { catalogs }).advice, /宽限期后.*扣减一次/);
+  assert.match(explain(source, 2000, { catalogs }).advice, /切走太久会扣时间/);
   source.interruption.applied = true;
-  assert.match(explain(source, 2000, { catalogs }).advice, /已扣减过/);
+  assert.match(explain(source, 2000, { catalogs }).advice, /已经扣过时间了/);
 });
 
 test("domain-unavailable explanation keeps OR matching and interruption wording intact", () => {
   const base = state({ active: { rules: [{ type: "website", value: "example.com" }], penalty: { enabled: true } },
     focus: { app: "Chrome" }, interruption: { applied: false } });
-  assert.match(explain(base, 2000).advice, /扣减一次/);
+  assert.match(explain(base, 2000).advice, /切走太久会扣时间/);
   base.interruption.applied = true;
-  assert.match(explain(base, 2000).advice, /已扣减过/);
+  assert.match(explain(base, 2000).advice, /已经扣过时间了/);
   base.active.rules.push({ type: "app", value: "chrome" });
   assert.equal(explain(base, 2000).code, "growing");
 });
