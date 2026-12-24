@@ -4,4 +4,4 @@
 
 ![院子](../../docs/screenshots/garden.jpg)
 
-[中文介绍](../../README.md) · [English](../../README.en.md) · [详细说明](../../docs/usage.zh-CN.md)
+[中文介绍](../../README.zh-CN.md) · [English](../../README.md) · [详细说明](../../docs/usage.zh-CN.md)

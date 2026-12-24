@@ -13,7 +13,8 @@ SPECIES = ("sunflower", "hydrangea", "tulip", "daisy", "rose", "lavender", "cosm
 AMBIENCE = ("bird-blue", "bird-robin", "bird-finch", "butterfly", "butterfly-amber", "butterfly-blue")
 SCENES = [f"assets/scene/{shape}-{light}{weather}{items}.png" for shape in ("tall", "wide") for light in ("day", "night")
           for weather in ("", "-rain", "-dusk", "-blossom") for items in ("", "-items")]
-SCREENSHOTS = ("garden", "wide", "night", "weather", "plant", "album", "goals")
+README_PICTURES = ("flowers", "pond", "shed", "lamp", "tree", "cat", "scenes", "lawn",
+                   *(f"{name}.{lang}" for name in ("plant", "album", "badges") for lang in ("en", "zh-CN")))
 # Everything the plugin needs to run. scripts/preview.py serves exactly these files.
 RUNTIME = [
     "manifest.json", "icon.png", "background.js", "core.js", "store.js", "garden-layout.js", "i18n.js", "island.js",
@@ -27,9 +28,9 @@ RUNTIME = [
     *(f"assets/collection/{name}.png" for name in ("medals", "props", "yard")),
 ]
 FILES = [
-    *RUNTIME, "LICENSE", "README.md", "README.en.md", "intro/zh/README.md",
+    *RUNTIME, "LICENSE", "README.md", "README.zh-CN.md", "intro/zh/README.md",
     "docs/usage.zh-CN.md", "docs/usage.en.md", "docs/artwork.md", "docs/plant-guide-sources.md",
-    *(f"docs/screenshots/{name}.jpg" for name in SCREENSHOTS),
+    "docs/screenshots/garden.jpg", *(f"docs/readme/{name}.webp" for name in README_PICTURES),
 ]
 
 
@@ -83,10 +84,10 @@ def main():
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in FILES:
             data = (ROOT / name).read_bytes()
-            if not name.endswith((".png", ".jpg")):
+            if not name.endswith((".png", ".jpg", ".webp")):
                 text = data.decode("utf-8-sig").replace("\r\n", "\n")
                 # The films in the READMEs are for GitHub and too heavy to ship; the package shows a still instead.
-                data = re.sub(r"docs/media/time-garden\.[\w-]+\.webp", "docs/screenshots/wide.jpg", text).encode("utf-8")
+                data = re.sub(r"docs/media/time-garden\.[\w-]+\.webp", "docs/readme/scenes.webp", text).encode("utf-8")
             total += len(data)
             entry = zipfile.ZipInfo(name, date_time=(2026, 10, 25, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
