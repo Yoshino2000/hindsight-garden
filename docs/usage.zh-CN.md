@@ -1,6 +1,6 @@
 # 时光花园详细说明
 
-[回首页](../README.md) · [English](usage.en.md)
+[回首页](../README.zh-CN.md) · [English](usage.en.md)
 
 ## 怎么种花
 

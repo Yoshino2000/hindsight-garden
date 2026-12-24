@@ -1,6 +1,6 @@
 # Time Garden guide
 
-[Home](../README.en.md) · [简体中文](usage.zh-CN.md)
+[Home](../README.md) · [简体中文](usage.zh-CN.md)
 
 ## Planting a flower
 
